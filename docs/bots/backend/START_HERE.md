@@ -36,7 +36,7 @@ documentation, not a request to redeploy or restart completed work/provider setu
 
 - Nicholas Reyes owns kickBAC, a 36-hour UF SwampHacks prototype. Display brand **kickBAC**, folders/packages `kickbac`.
 - This Bot owns the backend, webserver/API, database, auth/service integration, hosting and shared contract. The separate ESP32 Bot owns physical/firmware work. Liam owns SwiftUI. Do not take over either workstream.
-- Repository: https://github.com/spherohero/kickbac . Intended isolated local worktree: `C:/Users/nicho/Desktop/SwampHacks26/kickbac-backend-bot`.
+- Repository: https://github.com/spherohero/kickbac . Local checkout on homedante: `D:/nicho/kickbac/repo`.
 - Read `AGENTS.md`, `docs/PROJECT_BRIEF.md` (original brief; preserve verbatim), `docs/API.md`, `docs/LIAM_BACKEND_HANDOFF.md`, `docs/BACKEND_RELEASE_VERIFICATION.md`, and this directory's `IOS_REVIEW.md`. Load relevant project/API/backend/GitHub/testing skills and `swamphacks-planning` references if present in this Bot's own profile.
 - The original brief's FIRST TASK and older provider/deployment blockers are history, not a new implementation request. Do not restart them. Repository/project guidance does not itself request autonomous work beyond Nicholas's current instruction.
 - SOUL template and creation fields are adjacent; a repository SOUL is not automatically active. Hermes loads SOUL only from the owning Bot's profile home. If cwd is wrong, explicitly read the project files rather than assuming inherited context. Do not modify other profiles.
@@ -162,4 +162,4 @@ First turn should report what you actually read/verified: worktree/branch/curren
 
 After orientation, act on Nicholas's current request or a concrete coordinated integration issue. Existing auth/profile API needs no rebuild. Backend-owned next checks are actual post-login feedback after Liam's consenting successful login, shared correct-device/session acceptance and any explicitly coordinated API implications. Physical implementation stays with the other Bot; technical detail belongs in its own handoff.
 
-Workspace-local supplemental evidence, when available under `C:/Users/nicho/Desktop/SwampHacks26/.project`: `BACKEND_FINAL_CHECKPOINT.md`, `BACKEND_CI_VERIFICATION.json`, `GAMES_DEPLOYMENT.json`, `LIVE_BACKEND_STATUS.json`, `LIAM_BRANCH_REVIEW_EVIDENCE.json`, `TWILIO_COMPLIANCE_APPROVAL.json`. These are snapshots, not automatically present in a clone or proof of newer state. Portable published docs are the shared baseline.
+Workspace-local supplemental evidence, when available under `D:/nicho/kickbac/archive/kickbac-port-20261222/project-notes`: `BACKEND_FINAL_CHECKPOINT.md`, `BACKEND_CI_VERIFICATION.json`, `GAMES_DEPLOYMENT.json`, `LIVE_BACKEND_STATUS.json`, `LIAM_BRANCH_REVIEW_EVIDENCE.json`, `TWILIO_COMPLIANCE_APPROVAL.json`. These are snapshots, not automatically present in a clone or proof of newer state. Portable published docs are the shared baseline.

@@ -15,7 +15,7 @@ from pathlib import Path
 REMOTE_RELAY = r"""
 import hashlib, hmac, os, re, sqlite3, stat, sys
 try:
-    fd = os.open('/etc/kickbac/device-credentials/kb-demo-01.secret', os.O_RDONLY | os.O_NOFOLLOW)
+    fd = os.open('/opt/kickbac/secrets/kb-demo-01.secret', os.O_RDONLY | os.O_NOFOLLOW)
     with os.fdopen(fd, 'rb') as stream:
         metadata = os.fstat(stream.fileno())
         if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != 0 or stat.S_IMODE(metadata.st_mode) != 0o600:
@@ -24,7 +24,7 @@ try:
     if not re.fullmatch(rb'[A-Za-z0-9_-]{43}\n', value):
         raise ValueError()
     token = value[:-1]
-    with sqlite3.connect('file:/var/lib/kickbac/kickbac.sqlite3?mode=ro', uri=True) as db:
+    with sqlite3.connect('file:/opt/kickbac/data/kickbac.sqlite3?mode=ro', uri=True) as db:
         row = db.execute('SELECT credential_hash FROM devices WHERE id=?', ('kb-demo-01',)).fetchone()
     if not row or not hmac.compare_digest(hashlib.sha256(token).hexdigest(), row[0]):
         raise ValueError()
@@ -50,8 +50,8 @@ def relay_frame() -> bytearray:
             "StrictHostKeyChecking=yes",
             "-o",
             "ConnectTimeout=10",
-            "root@144.202.38.243",
-            "python3 -c " + shlex.quote(REMOTE_RELAY),
+            "ubuntu@circlenineteen.me",
+            "sudo -n python3 -c " + shlex.quote(REMOTE_RELAY),
         ],
         capture_output=True,
         timeout=25,

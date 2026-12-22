@@ -63,5 +63,11 @@ python -m unittest discover -s firmware/tests -p test_wifi_provision.py -v
   -I firmware/.pio/libdeps/xiao_device/ArduinoJson/src \
   firmware/tests/persistent_auth_adapter_test.cpp -o firmware/build/persistent_auth_adapter_tests.exe
 ./firmware/build/persistent_auth_adapter_tests.exe
+"${CXX:-g++}" -std=c++11 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+  -fno-exceptions -fno-rtti -DARDUINO_XIAO_ESP32S3=1 -DKICKBAC_DEVICE_DIAGNOSTIC=1 \
+  -I firmware/tests/device_stub -I firmware/include \
+  -I firmware/.pio/libdeps/xiao_device/ArduinoJson/src \
+  firmware/tests/credential_replacement_test.cpp -o firmware/build/credential_replacement_tests.exe
+./firmware/build/credential_replacement_tests.exe
 python -m unittest discover -s firmware/tests -p test_mock_operator.py -v
 python -m unittest discover -s firmware/tests -p test_device_provision.py -v

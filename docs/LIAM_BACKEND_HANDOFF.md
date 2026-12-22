@@ -1,5 +1,35 @@
 # kickBAC backend handoff — Liam / iOS agents
 
+### API back online with an empty database — December 22, 2026
+
+=== LIAM / iOS IMPACT ===
+
+Owner Nicholas/backend. Branch `deploy/circlenineteen`, base `d7ff445`.
+**NON-BREAKING contract:** base URL, Auth0 settings, endpoints, schemas and payloads
+are unchanged (schema 8, 38 operations). No app source was changed.
+
+What happened: the original server was destroyed with its database and backups.
+`https://api.kickbac.vodka` now runs on a temporary host with a **new, empty
+database**. Auth0 accounts are separate, so users keep the same login and user ID.
+Their server-side profiles, parties, readings, game results and points are gone.
+
+Client action:
+
+- Expect existing users to have no profile, party, history or points, and let them
+  set up again. Clear a cached party or game when the server no longer has it.
+- Keep every local reading and its original UUID. If a build already marked readings
+  as Synced, those server copies no longer exist. Sending the same UUID and payload
+  again is safe and is accepted as a new save.
+- Do not change the API base URL.
+
+Verified from Nicholas's PC: health, 38 operations, 401 without a login, and the
+certificate chain the firmware trusts. Not verified: a real phone login or any native
+flow. The original XIAO was returned, so no physical unit is online. NFC links are
+unchanged.
+
+Backend and firmware work now happens in `D:/nicho/kickbac/repo` on homedante. Your
+branches and checkouts were not touched.
+
 ### Final iOS release publication — October 18, 2026
 
 === LIAM / iOS IMPACT ===

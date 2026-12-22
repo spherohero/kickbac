@@ -1,0 +1,9 @@
+[Unit]
+Description=kickBAC online SQLite snapshot
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec kickbac-api python /app/backup_sqlite.py --source /data/kickbac.sqlite3 --destination /backups
+TimeoutStartSec=120

@@ -1,5 +1,27 @@
 # kickBAC engineering guidance
 
+## Current workspace and service status, December 22, 2026
+
+Development moved from danteasus to **homedante**. This section supersedes older
+checkout paths, two-Bot setup notes and always-online statements in this repository.
+
+- Working checkout: `D:/nicho/kickbac/repo`. One homedante agent covers both the
+  backend and firmware roles. The danteasus worktrees are kept as history; do not
+  start new work there.
+- `D:/nicho/kickbac/handoff/backend.md` and `handoff/firmware.md` (outside Git)
+  hold the recovery order and the closing evidence from each role.
+- **Production is live again on a temporary host.** The original Vultr VM was
+  destroyed with its database and backups, and `144.202.38.243` is no longer ours.
+  `https://api.kickbac.vodka` now runs on CircleNineteen with a new, empty schema-8
+  database. Read `deploy/circlenineteen/README.md` before deploying, migrating or
+  restoring. Data and host details elsewhere describe October 18.
+- **The original XIAO was returned after the hackathon.** There is no board to
+  reconnect, and firmware `ff0429d` is the last image that ran on real hardware. The
+  next hardware direction is a new battery-powered unit that talks to the phone over
+  Bluetooth. It is a plan, not an approved contract: see
+  `D:/nicho/kickbac/handoff/hardware-plan.md`. USB-only and Wi-Fi provisioning
+  documents describe the hackathon unit.
+
 ## Required Liam / iOS agent synchronization
 
 Before integration work, read `docs/LIAM_BACKEND_HANDOFF.md`, starting with its latest change/branch checkpoint, plus `docs/API.md` and live OpenAPI. This applies to every role, including agents working under `ios/`; nested guidance does not replace the shared contract. Fetch current remote refs first without discarding local edits. An active agent or older branch does not automatically receive new main documentation: read `git show origin/main:docs/LIAM_BACKEND_HANDOFF.md` after fetching if updating the working branch is unsafe. Liam owns integrating main into his active branch; do not switch, reset or rewrite it for him.
@@ -8,13 +30,13 @@ Every backend/firmware/shared-contract change, merge or branch cleanup must incl
 
 ## Firmware Bot startup — verified diagnostic foundation
 
-Firmware/ESP32 role: read `docs/FIRMWARE_BOT_STARTUP.md` before substantive work. Creation fields/persona are `docs/bots/firmware/PROFILE.md` and `SOUL.md`; SOUL must be installed into the new Bot's own profile, not assumed active from the repo. Prepared local cwd is `C:/Users/nicho/Desktop/SwampHacks26/kickbac-firmware-bot`. Backend Bot keeps its separate startup/worktree; a group does not share files, credentials or USB access.
+Firmware/ESP32 role: read `docs/FIRMWARE_BOT_STARTUP.md` before substantive work. Creation fields/persona are `docs/bots/firmware/PROFILE.md` and `SOUL.md`; SOUL must be installed into the new Bot's own profile, not assumed active from the repo. Prepared local cwd is `D:/nicho/kickbac/repo`. Backend Bot keeps its separate startup/worktree; a group does not share files, credentials or USB access.
 
 PR #10 (`016d5b8`) and merged-main CI verify the USB/Wi-Fi/device-auth foundation, not sensor/ADC/sampling/uploads. Actual XIAO ESP32-S3 and MQ breakout are confirmed; pressure sensor unavailable, DHT11 unproven. Re-enumerate current hardware; Austin's measured supply/divider sign-off and truthful duration coordination remain gates. No-trigger is no result, not zero; do not fabricate breath duration/BAC. Nicholas authorizes focused branch commits/pushes and reviewed/tested ready merges. Preserve peer work and role-specific guidance; this startup supersedes historical unstarted-firmware/public-timeout/no-push notes, not safety or collaboration gates. Orientation alone is not a request to flash, wire, deploy or rewrite the backend/iOS app.
 
 ## Hermes Bots startup and current client status
 
-Nicholas is separating backend/webserver and ESP32 responsibilities into collaborating Hermes Bots. Backend Bot creation fields are in `docs/bots/backend/PROFILE.md`, the profile-scoped SOUL template is `docs/bots/backend/SOUL.md`, and the full current handoff is `docs/bots/backend/START_HERE.md`; read that handoff before backend work. Repository SOUL templates are not automatically loaded by Hermes. Each Bot needs its own profile, explicit working directory and isolated worktree; a group does not synchronize files, credentials or tools. The backend Bot's intended local worktree is `C:/Users/nicho/Desktop/SwampHacks26/kickbac-backend-bot`; do not start it in the dirty historical checkout. Other roles retain their own handoffs and ownership.
+Nicholas is separating backend/webserver and ESP32 responsibilities into collaborating Hermes Bots. Backend Bot creation fields are in `docs/bots/backend/PROFILE.md`, the profile-scoped SOUL template is `docs/bots/backend/SOUL.md`, and the full current handoff is `docs/bots/backend/START_HERE.md`; read that handoff before backend work. Repository SOUL templates are not automatically loaded by Hermes. Each Bot needs its own profile, explicit working directory and isolated worktree; a group does not synchronize files, credentials or tools. The backend Bot's intended local worktree is `D:/nicho/kickbac/repo`; do not start it in the dirty historical checkout. Other roles retain their own handoffs and ownership.
 
 Backend/API/TLS/profile/history/games and backend CI are delivered, not pending initial setup. Read current Git/live OpenAPI and `docs/BACKEND_RELEASE_VERIFICATION.md` before relying on snapshots. `docs/bots/backend/IOS_REVIEW.md` is a historical source review of `2cc42da6`, not a verdict on Liam's newer branch. The latest handoff records newer published client work and verification limits; refresh his tip before assigning work or judging merge readiness. Actual native acceptance remains Liam-owned; do not treat CI/source or an owner report as independently reproduced iPhone acceptance, or take over his app.
 

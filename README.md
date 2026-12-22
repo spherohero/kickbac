@@ -7,7 +7,10 @@ Native-client and sensor acceptance are separate; this is not a certified BAC
 instrument. Private display-name/picture profiles are deployed; see
 [verification](docs/PROFILE_VERIFICATION.md) and [client contract](docs/PROFILES.md).
 
-**Current live checkpoint:** **schema 8 / 38 API operations**, immutable source
+**Status, December 22, 2026:** the hosted API is offline because its VM is unreachable.
+The checkpoint below describes the last release, not current availability.
+
+**Last release checkpoint:** **schema 8 / 38 API operations**, immutable source
 `4a29218`, PR #43 merge `d92a640`, activated October 18 at 10:53:55 UTC.
 Atomic device-linked parties/current-party policy and authenticated App reading
 save/history/summary are deployed. Start with the concise
@@ -16,8 +19,8 @@ save/history/summary are deployed. Start with the concise
 parent tests, 70 target tests, PR/main CI, retained backups, exact old-data
 preservation and trusted public readback passed. The accepted device demo remains
 COMPLETE/exactly once; heartbeat was fresh at 10:56:36 UTC. Saved-Wi-Fi lifetime
-reconnect is merged in firmware, but the bearer is RAM-only; no standalone
-authenticated cold-boot or remote-start claim. Actual calibrated acquisition and
+reconnect and opt-in device credential storage (PR #45) are merged in firmware; no
+remote-start claim. Actual calibrated acquisition and
 native offline/two-phone/NFC acceptance remain separate. Older counts and offline
 notes are historical checkpoints, not reasons to restart provider setup.
 

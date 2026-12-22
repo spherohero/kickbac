@@ -1,5 +1,28 @@
 # kickBAC backend handoff — Liam / iOS agents
 
+### Backend offline and workspace moved — December 22, 2026
+
+=== LIAM / iOS IMPACT ===
+
+Owner Nicholas/backend. Branch `docs/homedante-workspace`, base `d7ff445`,
+documentation only. **NON-BREAKING:** endpoints, schemas, payloads, Auth0 settings
+and app source are unchanged.
+
+Current behavior: `https://api.kickbac.vodka` is **unreachable**. Its VM was shut
+down and requests time out, so every signed-in call that needs the backend fails.
+Auth0's public key endpoint still responds; phone login was not tested. It is not
+yet known whether server-side profiles, parties, readings and results can be
+recovered.
+
+Client action: keep all local records, reading UUIDs and pending uploads. Treat
+timeouts as offline, not as empty history. Do not change the API base URL. A new
+notice will follow when the service returns, including whether old data survived.
+
+Backend and firmware work now happens in `D:/nicho/kickbac/repo` on homedante. Your
+branches and checkouts were not touched. Verified on that machine from `d7ff445`:
+641 backend tests, the HTTP simulator, the firmware host tests and the
+`xiao_device` build. No hosted, native or hardware test was run.
+
 ### Final iOS release publication — October 18, 2026
 
 === LIAM / iOS IMPACT ===

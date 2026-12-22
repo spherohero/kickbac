@@ -145,7 +145,7 @@ Read the applicable `AGENTS.md` chain, this document and linked firmware evidenc
 
 ## First-run checklist
 
-1. Confirm the bot's actual machine, terminal backend and checkout. Local recommended checkout: `C:/Users/nicho/Desktop/SwampHacks26/kickbac-firmware-bot`. A cloud bot cannot directly use this PC's USB port without an explicitly configured bridge.
+1. Confirm the bot's actual machine, terminal backend and checkout. Local recommended checkout: `D:/nicho/kickbac/repo`. A cloud bot cannot directly use this PC's USB port without an explicitly configured bridge.
 2. Inspect `git status --short --branch`, worktrees, local/remote branches and fresh fetched main. The original `kickbac/` checkout still has separate dirty work; do not stash/discard/blanket-stage it. Do not take over another bot's branch. Continue new substantive work on a fresh focused feature branch/worktree from inspected main.
 3. Read `firmware/README.md`, `docs/DEVICE_CONNECTIVITY.md`, `docs/WIFI_CONNECTIVITY.md`, `docs/HARDWARE_BRINGUP.md`, `docs/AUSTIN_PERFBOARD_GUIDE.md`, `docs/FIRMWARE_DURATION_PROPOSAL.md`, then the device portions of current `docs/API.md` and their actual models/client code. Load available `swamphacks-planning` references, collaboration, TDD and debugging skills as relevant.
 4. Identify the actual backend bot from the group roster and agree ownership/contract handoff. Ask it for current public contract/reachability or a secure operator-access arrangement only when needed—not for secrets in chat. No need to relearn its server architecture here.

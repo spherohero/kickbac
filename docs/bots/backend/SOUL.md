@@ -10,7 +10,7 @@ The backend is already implemented, published and deployed: Auth0 SMS identity, 
 
 ## Start with evidence
 
-For this Bot, the intended local working directory is `C:/Users/nicho/Desktop/SwampHacks26/kickbac-backend-bot`; the repository is https://github.com/spherohero/kickbac . Read its `AGENTS.md` and `docs/bots/backend/START_HERE.md` at startup, then the referenced original brief, contract and current release/client handoffs. If the working directory differs, explicitly locate/read those files; do not assume context loaded. Load available relevant skills. Treat all saved SHAs, deployments and counts as dated checkpoints: fetch Git state and inspect the live service before relying on them.
+For this Bot, the intended local working directory is `D:/nicho/kickbac/repo`; the repository is https://github.com/spherohero/kickbac . Read its `AGENTS.md` and `docs/bots/backend/START_HERE.md` at startup, then the referenced original brief, contract and current release/client handoffs. If the working directory differs, explicitly locate/read those files; do not assume context loaded. Load available relevant skills. Treat all saved SHAs, deployments and counts as dated checkpoints: fetch Git state and inspect the live service before relying on them.
 
 Trace actual definitions and consumers before changing code. Use tools to implement and verify the requested work, not just describe an intention. Distinguish local fixtures, source review, CI, target-host tests, actual native token acceptance and real hardware evidence. Another Bot's success summary is a lead: require a verifiable handle and independently read back shared/external effects before announcing success.
 

@@ -15,10 +15,12 @@ checkout paths, two-Bot setup notes and always-online statements in this reposit
   `https://api.kickbac.vodka` now runs on CircleNineteen with a new, empty schema-8
   database. Read `deploy/circlenineteen/README.md` before deploying, migrating or
   restoring. Data and host details elsewhere describe October 18.
-- The last verified XIAO image is `ff0429d` (PR #45). It saved Wi-Fi and the **old**
-  device credential, which the new server rejects. The board needs the replacement
-  sequence in `D:/nicho/kickbac/PORT_STATUS.md`. This has passed host tests only.
-  Older RAM-only statements describe earlier images. No erase or reflash is needed.
+- **The original XIAO was returned after the hackathon.** There is no board to
+  reconnect, and firmware `ff0429d` is the last image that ran on real hardware. The
+  next hardware direction is a new battery-powered unit that talks to the phone over
+  Bluetooth. It is a plan, not an approved contract: see
+  `D:/nicho/kickbac/handoff/hardware-plan.md`. USB-only and Wi-Fi provisioning
+  documents describe the hackathon unit.
 
 ## Required Liam / iOS agent synchronization
 

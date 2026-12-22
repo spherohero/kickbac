@@ -23,8 +23,8 @@ Client action:
 - Do not change the API base URL.
 
 Verified from Nicholas's PC: health, 38 operations, 401 without a login, and the
-certificate chain the firmware trusts. Not verified: a real phone login, any native
-flow, and the physical XIAO, which still needs its new credential. NFC links are
+certificate chain the firmware trusts. Not verified: a real phone login or any native
+flow. The original XIAO was returned, so no physical unit is online. NFC links are
 unchanged.
 
 Backend and firmware work now happens in `D:/nicho/kickbac/repo` on homedante. Your

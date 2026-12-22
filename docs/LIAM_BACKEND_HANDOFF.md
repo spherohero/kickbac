@@ -8,6 +8,11 @@ Owner Nicholas/backend. Branch `deploy/circlenineteen`, base `d7ff445`.
 **NON-BREAKING contract:** base URL, Auth0 settings, endpoints, schemas and payloads
 are unchanged (schema 8, 38 operations). No app source was changed.
 
+Merged: PR #47 merged this branch at `0e37470` into `main` as `05c392f` on
+December 22, 2026. All five backend and firmware checks passed on the merge commit.
+The iOS checks did not run because no iOS file changed. The merge itself needs no
+client action.
+
 What happened: the original server was destroyed with its database and backups.
 `https://api.kickbac.vodka` now runs on a temporary host with a **new, empty
 database**. Auth0 accounts are separate, so users keep the same login and user ID.

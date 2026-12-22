@@ -8,11 +8,10 @@ Owner Nicholas/backend. Branch `docs/homedante-workspace`, base `d7ff445`,
 documentation only. **NON-BREAKING:** endpoints, schemas, payloads, Auth0 settings
 and app source are unchanged.
 
-Current behavior: `https://api.kickbac.vodka` is **unreachable**. Its VM was shut
-down and requests time out, so every signed-in call that needs the backend fails.
-Auth0's public key endpoint still responds; phone login was not tested. It is not
-yet known whether server-side profiles, parties, readings and results can be
-recovered.
+Current behavior: `https://api.kickbac.vodka` is **unreachable**. Its VM was
+destroyed and requests time out, so every signed-in call that needs the backend fails.
+Auth0's public key endpoint still responds; phone login was not tested. No
+backup of server-side profiles, parties, readings or results has been found.
 
 Client action: keep all local records, reading UUIDs and pending uploads. Treat
 timeouts as offline, not as empty history. Do not change the API base URL. A new

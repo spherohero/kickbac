@@ -7,7 +7,7 @@ Native-client and sensor acceptance are separate; this is not a certified BAC
 instrument. Private display-name/picture profiles are deployed; see
 [verification](docs/PROFILE_VERIFICATION.md) and [client contract](docs/PROFILES.md).
 
-**Status, December 22, 2026:** the hosted API is offline because its VM is unreachable.
+**Status, December 22, 2026:** the hosted API is offline because its VM was destroyed.
 The checkpoint below describes the last release, not current availability.
 
 **Last release checkpoint:** **schema 8 / 38 API operations**, immutable source

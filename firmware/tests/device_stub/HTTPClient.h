@@ -1,5 +1,6 @@
 #ifndef KICKBAC_DEVICE_TEST_HTTP_H
 #define KICKBAC_DEVICE_TEST_HTTP_H
+inline char& fixture_token_char() { static char value = 'x'; return value; }
 #include "Arduino.h"
 #include "WiFiClientSecure.h"
 #include <cassert>
@@ -41,7 +42,7 @@ public:
     }
     void addHeader(const char* name, const String& value) {
         assert(std::strcmp(name, "Authorization") == 0);
-        assert(value.text == "Bearer " + std::string(43, 'x'));
+        assert(value.text == "Bearer " + std::string(43, fixture_token_char()));
         authenticated = true;
     }
     int POST(const char* value) {

@@ -20,6 +20,7 @@ void save_fixture_auth() {
     assert(credential.ready() && saved_auth_active);
     assert(!Preferences::memory().blob.empty() && !Preferences::memory().blocked);
 }
+#if !defined(KICKBAC_AUTH_ADAPTER_LIBRARY)
 int main() {
     Preferences::memory() = Preferences::Memory{};
     save_fixture_auth();
@@ -63,3 +64,4 @@ int main() {
     for (const auto& line : fixture_lines) assert(line.find(std::string(43,'x')) == std::string::npos);
     std::cout << "PASS: actual adapter privately saves auth, automatic restart without relay/no auto upload, persistent revocation/schema fence and corrupt-record rejection (fixtures)\n";
 }
+#endif

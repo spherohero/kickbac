@@ -7,8 +7,10 @@ Native-client and sensor acceptance are separate; this is not a certified BAC
 instrument. Private display-name/picture profiles are deployed; see
 [verification](docs/PROFILE_VERIFICATION.md) and [client contract](docs/PROFILES.md).
 
-**Status, December 22, 2026:** the hosted API is offline because its VM was destroyed.
-The checkpoint below describes the last release, not current availability.
+**Status, December 22, 2026:** the API is live on a temporary host with a new, empty
+database. The original VM and its data are gone. See
+[deploy/circlenineteen](deploy/circlenineteen/README.md). The checkpoint below is the
+October release history; the code is unchanged.
 
 **Last release checkpoint:** **schema 8 / 38 API operations**, immutable source
 `4a29218`, PR #43 merge `d92a640`, activated October 18 at 10:53:55 UTC.

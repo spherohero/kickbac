@@ -10,16 +10,15 @@ checkout paths, two-Bot setup notes and always-online statements in this reposit
   start new work there.
 - `D:/nicho/kickbac/handoff/backend.md` and `handoff/firmware.md` (outside Git)
   hold the recovery order and the closing evidence from each role.
-- **Production is offline.** The Vultr VM behind `https://api.kickbac.vodka` was
-  destroyed, and its address `144.202.38.243` is no longer ours. "Live" and "deployed" elsewhere describe
-  October 18. No off-VM copy of the production database has been found, so do not
-  initialize a production database, provision a device or start an empty server on
-  that hostname until Nicholas decides how to recover it. Local test databases are fine.
-- The last verified XIAO image is `ff0429d` (PR #45). It saved **both** Wi-Fi and the
-  `kb-demo-01` device credential on the board. Older RAM-only statements describe
-  earlier images. Do not erase, reflash or reprovision that board before recovery.
-- `firmware/tools/provision_device.py` still targets the old VM address. Do not run
-  it until it points at a replacement server.
+- **Production is live again on a temporary host.** The original Vultr VM was
+  destroyed with its database and backups, and `144.202.38.243` is no longer ours.
+  `https://api.kickbac.vodka` now runs on CircleNineteen with a new, empty schema-8
+  database. Read `deploy/circlenineteen/README.md` before deploying, migrating or
+  restoring. Data and host details elsewhere describe October 18.
+- The last verified XIAO image is `ff0429d` (PR #45). It saved Wi-Fi and the **old**
+  device credential, which the new server rejects. The board needs the replacement
+  sequence in `D:/nicho/kickbac/PORT_STATUS.md`. This has passed host tests only.
+  Older RAM-only statements describe earlier images. No erase or reflash is needed.
 
 ## Required Liam / iOS agent synchronization
 

@@ -37,6 +37,6 @@ the previous commit in `.env` and run `docker compose up -d`.
 
 ## Public address
 
-`api.kickbac.vodka` must be a **DNS-only** A record to `129.80.54.150`. Set
-`KICKBAC_PUBLIC=true` only after it resolves there, because failed certificate attempts
-are rate-limited. The firmware pins ISRG Root X1, so keep the Let's Encrypt resolver.
+Live since December 22, 2026. `api.kickbac.vodka` is a **DNS-only** A record to
+`129.80.54.150` and `KICKBAC_PUBLIC=true`. If the host moves, change DNS before
+enabling the route there, because failed certificate attempts are rate-limited. The firmware pins ISRG Root X1, so keep the Let's Encrypt resolver.

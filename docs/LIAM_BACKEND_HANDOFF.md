@@ -1,26 +1,34 @@
 # kickBAC backend handoff — Liam / iOS agents
 
-### Backend offline and workspace moved — December 22, 2026
+### API back online with an empty database — December 22, 2026
 
 === LIAM / iOS IMPACT ===
 
-Owner Nicholas/backend. Branch `docs/homedante-workspace`, base `d7ff445`,
-documentation only. **NON-BREAKING:** endpoints, schemas, payloads, Auth0 settings
-and app source are unchanged.
+Owner Nicholas/backend. Branch `deploy/circlenineteen`, base `d7ff445`.
+**NON-BREAKING contract:** base URL, Auth0 settings, endpoints, schemas and payloads
+are unchanged (schema 8, 38 operations). No app source was changed.
 
-Current behavior: `https://api.kickbac.vodka` is **unreachable**. Its VM was
-destroyed and requests time out, so every signed-in call that needs the backend fails.
-Auth0's public key endpoint still responds; phone login was not tested. No
-backup of server-side profiles, parties, readings or results has been found.
+What happened: the original server was destroyed with its database and backups.
+`https://api.kickbac.vodka` now runs on a temporary host with a **new, empty
+database**. Auth0 accounts are separate, so users keep the same login and user ID.
+Their server-side profiles, parties, readings, game results and points are gone.
 
-Client action: keep all local records, reading UUIDs and pending uploads. Treat
-timeouts as offline, not as empty history. Do not change the API base URL. A new
-notice will follow when the service returns, including whether old data survived.
+Client action:
+
+- Expect existing users to have no profile, party, history or points, and let them
+  set up again. Clear a cached party or game when the server no longer has it.
+- Keep every local reading and its original UUID. If a build already marked readings
+  as Synced, those server copies no longer exist. Sending the same UUID and payload
+  again is safe and is accepted as a new save.
+- Do not change the API base URL.
+
+Verified from Nicholas's PC: health, 38 operations, 401 without a login, and the
+certificate chain the firmware trusts. Not verified: a real phone login, any native
+flow, and the physical XIAO, which still needs its new credential. NFC links are
+unchanged.
 
 Backend and firmware work now happens in `D:/nicho/kickbac/repo` on homedante. Your
-branches and checkouts were not touched. Verified on that machine from `d7ff445`:
-641 backend tests, the HTTP simulator, the firmware host tests and the
-`xiao_device` build. No hosted, native or hardware test was run.
+branches and checkouts were not touched.
 
 ### Final iOS release publication — October 18, 2026
 

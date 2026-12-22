@@ -1,0 +1,47 @@
+# Installed at /opt/kickbac/compose.yaml. Values come from /opt/kickbac/.env.
+# Startup never migrates or creates the database; see README.md.
+name: kickbac
+services:
+  api:
+    image: kickbac-api:${KICKBAC_RELEASE:?set to the deployed commit}
+    build:
+      context: ./releases/${KICKBAC_RELEASE}
+      dockerfile: deploy/circlenineteen/Dockerfile
+    container_name: kickbac-api
+    restart: unless-stopped
+    environment:
+      KICKBAC_DB_PATH: /data/kickbac.sqlite3
+      AUTH0_DOMAIN: dev-c87oxm4dkbyatvrn.us.auth0.com
+      AUTH0_AUDIENCE: https://kickbac-api
+    volumes:
+      - ./data:/data
+      - ./backups:/backups
+    networks: [aio_network]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "3"}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      # Keep false until api.kickbac.vodka resolves here, or ACME attempts fail and rate-limit.
+      traefik.enable: "${KICKBAC_PUBLIC:-false}"
+      traefik.docker.network: aio_network
+      traefik.http.routers.kickbac.rule: Host(`api.kickbac.vodka`)
+      traefik.http.routers.kickbac.entrypoints: websecure
+      traefik.http.routers.kickbac.tls.certresolver: letsencrypt
+      # Request paths can contain private identifiers.
+      traefik.http.routers.kickbac.observability.accesslogs: "false"
+      traefik.http.services.kickbac.loadbalancer.server.port: "8000"
+networks:
+  aio_network:
+    external: true

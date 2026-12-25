@@ -1,5 +1,50 @@
 # kickBAC backend handoff — Liam / iOS agents
 
+### PROPOSED: Bluetooth tap unit — December 24, 2026
+
+=== LIAM / iOS IMPACT ===
+
+=== BACKEND CONTRACT CHANGE ===
+
+Owner Nicholas/backend and firmware. Draft PR #49, branch `docs/tap-unit-design`, base
+`df34063`. Not merged.
+**Design only, not approved.** Nothing is built, deployed or migrated. The live API
+is unchanged: schema 8, 38 operations. **No client action yet.** Please read
+`docs/tap-unit/SERVER_AND_APP.md` and `docs/tap-unit/UNIT_PROTOCOL.md` and object to
+anything that does not fit the app before anyone implements it.
+
+What is proposed: a battery-powered breathalyzer that talks to the phone over
+Bluetooth. The app carries the unit's signed result to the server unchanged. The
+server still owns sessions, expiry and history, and the app never holds a device
+credential.
+
+**NON-BREAKING for existing builds.** Three routes are added and no existing request
+or response changes:
+
+- `GET /v1/devices/{device_id}/unit`
+- `POST /v1/sessions/{session_id}/relayed-measurements`
+- `GET /v1/measurements/{measurement_id}/signal`
+
+There is one new error code, `signature_invalid` (422). A Bluetooth unit's session
+lasts 120 seconds instead of 60; the app already reads `expires_at`.
+
+What the app would add, once approved: a Bluetooth connection, the start and result
+steps, saving the signed bytes before upload, and retries. It needs
+`NSBluetoothAlwaysUsageDescription` and no paid Apple account. Two current behaviors
+would have to change for a real unit: `startFromScan` requires `device.online`, which
+a Bluetooth unit never sets, and the app link runs a six-second demo that saves 0.00.
+A tap on a real unit must never create a made-up reading.
+
+Questions for Liam:
+
+1. Can the app own the Bluetooth steps in `SERVER_AND_APP.md`, in that order?
+2. History hides readings without a BAC, and a real unit's BAC stays null. How should
+   "Sensor response: 4.4 times clean air" appear, if at all?
+
+Verified: a server prototype outside this repository passes every existing backend
+test plus 25 new ones, and accepts a record signed by the firmware's crypto library.
+A firmware feasibility build compiles. Not verified: any hardware, phone or Swift code.
+
 ### API back online with an empty database — December 22, 2026
 
 === LIAM / iOS IMPACT ===

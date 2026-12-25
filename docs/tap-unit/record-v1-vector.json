@@ -1,0 +1,37 @@
+{
+  "about": "Simulated record signed with the published RFC 6979 A.2.5 test key. Never register this key.",
+  "private_key": "c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721",
+  "public_key": "0460fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb67903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299",
+  "fields": {
+    "magic": "KBR1",
+    "sensor": 1,
+    "flags": 1,
+    "reserved": 0,
+    "session_id": "6f1c2b7a-3d4e-4f50-8a61-9b7c0d1e2f30",
+    "measurement_id": "0b9e8d7c-6a5f-4e3d-9c2b-1a0f9e8d7c6b",
+    "firmware": 65536,
+    "test_counter": 42,
+    "heater_on_s": 412,
+    "baseline_counts": 198,
+    "peak_counts": 727,
+    "baseline_ao_dmv": 3000,
+    "peak_ao_dmv": 11000,
+    "heater_mv": 4962,
+    "battery_mv": 3874,
+    "blow_ms": 4150,
+    "window_ms": 10150,
+    "peak_at_ms": 5200,
+    "pressure_samples": 166,
+    "pressure_zero": -412345,
+    "pressure_mean": 512000,
+    "pressure_peak": 790000,
+    "pressure_threshold": 205000
+  },
+  "record_hex": "4b425231010100006f1c2b7a3d4e4f508a619b7c0d1e2f300b9e8d7c6a5f4e3d9c2b1a0f9e8d7c6b000001002a0000009c010000c600d702b80bf82a6213220f3610a6275014a60047b5f9ff00d00700f00d0c00c8200300",
+  "signature_hex": "69b076b4129b0a1c98fb3e36a9680eaef94a7548061bd73407d148c8e85d5219107be674ddcb480e9c5907c667785ab0ec27ade4975bf3669ed964709a6553e1",
+  "request": {
+    "record": "S0JSMQEBAABvHCt6PU5PUIphm3wNHi8wC56NfGpfTj2cKxoPno18awAAAQAqAAAAnAEAAMYA1wK4C/gqYhMiDzYQpidQFKYAR7X5/wDQBwDwDQwAyCADAA==",
+    "signature": "abB2tBKbChyY+z42qWgOrvlKdUgGG9c0B9FIyOhdUhkQe+Z03ctIDpxZB8ZneFqw7Cet5Jdb82ae2WRwmmVT4Q=="
+  },
+  "response_ratio": 4.43
+}

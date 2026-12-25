@@ -6,7 +6,8 @@
 
 === BACKEND CONTRACT CHANGE ===
 
-Owner Nicholas/backend and firmware. Branch `docs/tap-unit-design`, base `df34063`.
+Owner Nicholas/backend and firmware. Draft PR #49, branch `docs/tap-unit-design`, base
+`df34063`. Not merged.
 **Design only, not approved.** Nothing is built, deployed or migrated. The live API
 is unchanged: schema 8, 38 operations. **No client action yet.** Please read
 `docs/tap-unit/SERVER_AND_APP.md` and `docs/tap-unit/UNIT_PROTOCOL.md` and object to

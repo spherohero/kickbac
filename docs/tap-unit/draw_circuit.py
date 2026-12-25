@@ -11,11 +11,11 @@ import schemdraw
 import schemdraw.elements as elm
 
 schemdraw.use("svg")
-INK, SOFT = "#1d2733", "#5b6875"
-SMALL = 11
+INK, SOFT = "#1d2733", "#4f5b67"
+BODY, NOTE, TITLE = 14, 12.5, 18
 
 
-def text(d, at, words, size=SMALL, color=INK, halign="left"):
+def text(d, at, words, size=BODY, color=INK, halign="left"):
     d.add(
         elm.Label()
         .theta(0)
@@ -24,26 +24,36 @@ def text(d, at, words, size=SMALL, color=INK, halign="left"):
     )
 
 
+def wire(d, *points):
+    for a, b in zip(points, points[1:], strict=False):
+        d.add(elm.Line().at(a).to(b))
+
+
 def module(d, at, name, title, left=(), right=(), size=(3.4, 3.2)):
     """A boxed board. Pins are listed bottom to top as (label, anchor)."""
     pins = [elm.IcPin(name=p, side="left", anchorname=a) for p, a in left]
     pins += [elm.IcPin(name=p, side="right", anchorname=a) for p, a in right]
     box = d.add(
         elm.Ic(
-            pins=pins, size=size, pinspacing=0.8, edgepadH=0.4, leadlen=0.5, lblsize=12
+            pins=pins,
+            size=size,
+            pinspacing=0.8,
+            edgepadH=0.4,
+            leadlen=0.5,
+            lblsize=BODY,
         )
         .theta(0)
         .at(at)
     )
     x, y = box.center
-    text(d, (x, y + size[1] / 2 + 0.62), name, 13, halign="center")
-    text(d, (x, y + size[1] / 2 + 0.22), title, 10, SOFT, "center")
+    text(d, (x, y + size[1] / 2 + 0.65), name, 16, halign="center")
+    text(d, (x, y + size[1] / 2 + 0.2), title, NOTE, SOFT, "center")
     return box
 
 
 def tag(d, at, words, side="right"):
     turn = 0 if side == "right" else 180
-    d.add(elm.Tag(width=1.9, height=0.5).theta(turn).at(at).label(words, fontsize=10))
+    d.add(elm.Tag(width=2.0, height=0.6).theta(turn).at(at).label(words, fontsize=NOTE))
 
 
 def ground(d, at):
@@ -51,20 +61,21 @@ def ground(d, at):
 
 
 def rail(d, at):
-    d.add(elm.Vdd(lead=False).theta(0).at(at).label("+5V", fontsize=SMALL))
-
-
-def wire(d, *points):
-    for a, b in zip(points, points[1:], strict=False):
-        d.add(elm.Line().at(a).to(b))
+    d.add(elm.Vdd(lead=False).theta(0).at(at).label("+5V", fontsize=BODY))
 
 
 def drop(d, at, part, words, length=1.9):
     """A part (its class) from a node straight down to ground."""
     d.add(elm.Dot().at(at))
     d.add(part().at(at).down(length))
-    text(d, (at[0] + 0.32, at[1] - length / 2 - 0.1), words)
+    text(d, (at[0] + 0.34, at[1] - length / 2 - 0.12), words)
     ground(d, (at[0], at[1] - length))
+
+
+def across(d, part, start, length, words):
+    return d.add(
+        part().at(start).to((start[0] + length, start[1])).label(words, fontsize=BODY)
+    )
 
 
 def battery(d, top, bottom):
@@ -92,145 +103,131 @@ def mosfet(d, x, y):
 
 def divider(d, x, y, source, top, bottom, cap, output):
     tag(d, (x, y), source, "left")
-    a = d.add(elm.Resistor().at((x, y)).to((x + 2.6, y)).label(top, fontsize=SMALL))
-    drop(d, a.end, elm.Resistor, bottom)
+    node = across(d, elm.Resistor, (x, y), 2.4, top).end
+    drop(d, node, elm.Resistor, bottom)
     end = (x + 4.9, y)
-    d.add(elm.Line().at(a.end).to(end))
+    wire(d, node, end)
     if cap:
         drop(d, end, elm.Capacitor, cap)
-    d.add(elm.Line().at(end).to((x + 6.9, y)))
-    tag(d, (x + 6.9, y), output)
+    wire(d, end, (x + 6.7, y))
+    tag(d, (x + 6.7, y), output)
 
 
-target = Path(__file__).parent / "circuit.svg"
-with schemdraw.Drawing(show=False, file=str(target)) as d:
-    d.config(
-        fontsize=SMALL, color=INK, lw=1.3, margin=0.5, bgcolor="white",
-        font="Arial, Helvetica, sans-serif",
-    )  # fmt: skip
-
-    # 1. Power
-    text(d, (-3.4, 14.6), "1   Power", 15)
+def power(d):
+    text(d, (-4.2, 15.0), "1   Power", TITLE)
     ps = module(
-        d, (0, 9.6), "PS1", "Adafruit 6106 charger and 5 V boost",
+        d, (0, 9.7), "PS1", "Adafruit 6106",
         left=(("BATT-", "bn"), ("BATT+", "bp")),
         right=(("G", "g"), ("BAT", "bat"), ("VU", "vu"), ("5V", "v5")),
         size=(3.4, 3.4),
     )  # fmt: skip
-    x = -2.0
+    x = -1.8
     wire(d, ps.bp, (x, ps.bp[1]))
     wire(d, ps.bn, (x, ps.bn[1]))
     battery(d, (x, ps.bp[1]), (x, ps.bn[1]))
-    text(d, (x - 0.55, ps.bp[1] - 0.3), "BT1", halign="right")
-    text(d, (x - 0.55, ps.bp[1] - 0.75), "2500 mAh", 10, SOFT, "right")
-    node = (ps.v5[0] + 1.2, ps.v5[1])
-    d.add(elm.Line().at(ps.v5).to(node))
+    text(d, (x - 0.5, ps.bp[1] - 0.35), "BT1", halign="right")
+    text(d, (x - 0.5, ps.bp[1] - 0.85), "2500 mAh", NOTE, SOFT, "right")
+    node = (ps.v5[0] + 0.7, ps.v5[1])
+    wire(d, ps.v5, node)
     d.add(elm.Dot().at(node))
-    d.add(elm.Line().at(node).to((node[0], node[1] + 0.5)))
-    rail(d, (node[0], node[1] + 0.5))
-    d1 = d.add(
-        elm.Schottky()
-        .at(node)
-        .to((node[0] + 2.6, node[1]))
-        .label("D1  1N5817", fontsize=SMALL)
-    )
-    tag(d, d1.end, "XIAO 5V")
+    wire(d, node, (node[0], node[1] + 0.4))
+    rail(d, (node[0], node[1] + 0.4))
+    tag(d, across(d, elm.Schottky, node, 2.6, "D1  1N5817").end, "XIAO 5V")
     tag(d, ps.vu, "USB_PAD")
     tag(d, ps.bat, "BAT_PAD")
-    d.add(elm.Line().at(ps.g).to((ps.g[0] + 0.3, ps.g[1])))
+    wire(d, ps.g, (ps.g[0] + 0.3, ps.g[1]))
     ground(d, (ps.g[0] + 0.3, ps.g[1]))
-    c2 = (node[0] + 6.6, node[1])
+    c2 = (node[0] + 3.4, node[1] - 1.5)
     rail(d, c2)
-    drop(d, c2, elm.Capacitor, "C2  10 uF")
+    drop(d, c2, elm.Capacitor, "C2  10 uF", 1.6)
 
-    # 2. Alcohol sensor
-    text(d, (-3.4, 7.1), "2   Alcohol sensor and heater switch", 15)
+
+def alcohol(d):
+    text(d, (-4.2, 7.4), "2   Alcohol sensor and heater switch", TITLE)
     mq = module(
-        d, (-1.6, 2.0), "M1", "MQ-3 module",
+        d, (-2.6, 2.2), "M1", "MQ-3 module",
         right=(("GND", "g"), ("DO", "do"), ("AO", "ao"), ("VCC", "v")),
         size=(2.8, 3.2),
     )  # fmt: skip
-    d.add(elm.Line().at(mq.v).to((mq.v[0] + 0.5, mq.v[1])))
+    wire(d, mq.v, (mq.v[0] + 0.5, mq.v[1]))
     rail(d, (mq.v[0] + 0.5, mq.v[1]))
     d.add(elm.NoConnect().at(mq.do))
-    start = (mq.ao[0] + 1.6, mq.ao[1])
-    d.add(elm.Line().at(mq.ao).to(start))
-    r1 = d.add(
-        elm.Resistor()
-        .at(start)
-        .to((start[0] + 2.6, start[1]))
-        .label("R1  10k", fontsize=SMALL)
-    )
-    drop(d, r1.end, elm.Resistor, "R2  10k")
-    c1 = (r1.end[0] + 2.3, r1.end[1])
-    d.add(elm.Line().at(r1.end).to(c1))
-    drop(d, c1, elm.Capacitor, "C1  100 nF")
-    d.add(elm.Line().at(c1).to((c1[0] + 2.0, c1[1])))
-    tag(d, (c1[0] + 2.0, c1[1]), "D0")
+    start = (mq.ao[0] + 1.2, mq.ao[1])
+    wire(d, mq.ao, start)
+    node = across(d, elm.Resistor, start, 2.4, "R1  10k").end
+    drop(d, node, elm.Resistor, "R2  10k", 1.7)
+    c1 = (node[0] + 2.2, node[1])
+    wire(d, node, c1)
+    drop(d, c1, elm.Capacitor, "C1  100 nF", 1.7)
+    wire(d, c1, (c1[0] + 1.5, c1[1]))
+    tag(d, (c1[0] + 1.5, c1[1]), "D0")
     turn = (mq.g[0] + 0.7, mq.g[1])
-    drain, pin, source = mosfet(d, turn[0] + 0.3, turn[1] - 1.3)
+    drain, pin, source = mosfet(d, turn[0] + 0.3, turn[1] - 1.5)
     wire(d, mq.g, turn, drain)
     ground(d, source)
     text(d, (source[0] - 0.4, source[1] + 0.95), "Q1", halign="right")
-    text(d, (source[0] - 0.4, source[1] + 0.5), "IRLZ44N", 10, SOFT, "right")
+    text(d, (source[0] - 0.4, source[1] + 0.45), "IRLZ44N", NOTE, SOFT, "right")
     gate = (pin[0] + 0.6, pin[1])
     wire(d, pin, gate)
-    drop(d, gate, elm.Resistor, "R4  100k")
-    r3 = d.add(
-        elm.Resistor()
-        .at(gate)
-        .to((gate[0] + 2.6, gate[1]))
-        .label("R3  220", fontsize=SMALL)
-    )
-    tag(d, r3.end, "D10")
+    drop(d, gate, elm.Resistor, "R4  100k", 1.7)
+    tag(d, across(d, elm.Resistor, gate, 2.4, "R3  220").end, "D10")
 
-    # 3. Voltage checks
-    text(d, (14.4, 14.6), "3   Voltage checks", 15)
-    divider(d, 16.6, 13.0, "+5V", "R5  100k", "R6  100k", "C4  100 nF", "D1")
-    divider(d, 16.6, 9.8, "BAT_PAD", "R7  100k", "R8  100k", "C5  100 nF", "D4")
-    divider(d, 16.6, 6.6, "USB_PAD", "R9  68k", "R10  100k", None, "D3")
 
-    # 4. Blow sensor
-    text(d, (14.4, 3.2), "4   Blow sensor", 15)
+def blow(d):
+    text(d, (-4.2, -4.0), "3   Blow sensor", TITLE)
     m2 = module(
-        d, (21.6, -1.9), "M2", "HX710B pressure module",
+        d, (3.0, -9.0), "M2", "HX710B pressure module",
         left=(("GND", "g"), ("SCK", "sck"), ("OUT", "out"), ("VCC", "v")),
         size=(2.8, 3.2),
     )  # fmt: skip
-    begin = (16.6, m2.v[1])
-    tag(d, begin, "D5", "left")
-    r11 = d.add(
-        elm.Resistor().at(begin).to((19.0, m2.v[1])).label("R11  47", fontsize=SMALL)
-    )
-    wire(d, r11.end, m2.v)
-    d.add(elm.Dot().at(r11.end))
-    d.add(elm.Capacitor().at(r11.end).down(2.4))
-    text(d, (18.6, m2.v[1] - 1.3), "C3  10 uF", halign="right")
-    ground(d, (19.0, m2.v[1] - 2.4))
+    start = (-2.0, m2.v[1])
+    tag(d, start, "D5", "left")
+    node = across(d, elm.Resistor, start, 2.4, "R11  47").end
+    wire(d, node, m2.v)
+    d.add(elm.Dot().at(node))
+    d.add(elm.Capacitor().at(node).down(2.4))
+    text(d, (node[0] - 0.4, node[1] - 1.35), "C3  10 uF", halign="right")
+    ground(d, (node[0], node[1] - 2.4))
     for pin, words in ((m2.out, "D9"), (m2.sck, "D8")):
-        text(d, (pin[0] - 0.1, pin[1] - 0.12), words, halign="right")
-    d.add(elm.Line().at(m2.g).to((m2.g[0] - 0.3, m2.g[1])))
+        text(d, (pin[0] - 0.12, pin[1] - 0.13), words, halign="right")
+    wire(d, m2.g, (m2.g[0] - 0.3, m2.g[1]))
     ground(d, (m2.g[0] - 0.3, m2.g[1]))
 
-    # 5. Controller
-    text(d, (27.6, 14.6), "5   Controller", 15)
+
+def controller(d):
+    text(d, (12.6, 15.0), "4   Controller", TITLE)
     u = module(
-        d, (30.4, 6.4), "U1", "Seeed XIAO ESP32-S3",
+        d, (17.0, 8.0), "U1", "Seeed XIAO ESP32-S3",
         left=(("D4", "d4"), ("D3", "d3"), ("D1", "d1"), ("D0", "d0"), ("GND", "g"), ("5V", "v5")),
         right=(("3V3", "v3"), ("D2", "d2"), ("D5", "d5"), ("D9", "d9"), ("D8", "d8"), ("D10", "d10")),
         size=(3.8, 5.0),
     )  # fmt: skip
     tag(d, u.v5, "XIAO 5V", "left")
-    d.add(elm.Line().at(u.g).to((u.g[0] - 0.3, u.g[1])))
+    wire(d, u.g, (u.g[0] - 0.3, u.g[1]))
     ground(d, (u.g[0] - 0.3, u.g[1]))
     d.add(elm.NoConnect().at(u.d2))
     d.add(elm.NoConnect().at(u.v3))
-    notes = (
-        (u.d0, "alcohol", "right"), (u.d1, "5 V rail", "right"),
-        (u.d3, "USB present", "right"), (u.d4, "battery", "right"),
-        (u.d10, "heater on", "left"), (u.d8, "blow clock", "left"),
-        (u.d9, "blow data", "left"), (u.d5, "blow power", "left"),
+    for pin, words, side in (
+        (u.d0, "alcohol", -1), (u.d1, "5 V rail", -1), (u.d3, "USB present", -1),
+        (u.d4, "battery", -1), (u.d10, "heater on", 1), (u.d8, "blow clock", 1),
+        (u.d9, "blow data", 1), (u.d5, "blow power", 1),
+    ):  # fmt: skip
+        halign = "right" if side < 0 else "left"
+        text(d, (pin[0] + side * 0.15, pin[1] - 0.13), words, NOTE, SOFT, halign)
+
+
+def checks(d):
+    text(d, (12.6, 4.6), "5   Voltage checks", TITLE)
+    divider(d, 14.8, 3.0, "+5V", "R5  100k", "R6  100k", "C4  100 nF", "D1")
+    divider(d, 14.8, -0.8, "BAT_PAD", "R7  100k", "R8  100k", "C5  100 nF", "D4")
+    divider(d, 14.8, -4.6, "USB_PAD", "R9  68k", "R10  100k", None, "D3")
+
+
+target = Path(__file__).parent / "circuit.svg"
+with schemdraw.Drawing(show=False, file=str(target)) as drawing:
+    drawing.config(
+        fontsize=BODY, color=INK, lw=1.5, margin=0.5, bgcolor="white",
+        font="Arial, Helvetica, sans-serif",
     )  # fmt: skip
-    for pin, words, halign in notes:
-        shift = -0.15 if halign == "right" else 0.15
-        text(d, (pin[0] + shift, pin[1] - 0.12), words, 10, SOFT, halign)
+    for section in (power, alcohol, blow, controller, checks):
+        section(drawing)

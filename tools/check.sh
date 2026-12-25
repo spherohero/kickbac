@@ -28,7 +28,8 @@ start() { # start <name> <folder> <command...>
 if [ $backend = 1 ]; then
   (cd backend && $UV sync -q --locked --python 3.11) || exit 1
   py=$(ls backend/.venv/Scripts/python.exe backend/.venv/bin/python 2>/dev/null | head -1); py=${py#backend/}
-  cores=$("backend/$py" -c "import xdist; print('-n auto')" 2>/dev/null | tr -d '\r')
+  # Eight at most: 24 workers ran this PC out of memory and one died.
+  cores=$("backend/$py" -c "import os, xdist; print('-n', min(8, os.cpu_count() or 1))" 2>/dev/null | tr -d '\r')
   start "backend and deploy tests" backend "$py" -m pytest -q $cores tests ../deploy
   start "HTTP integration" backend "$py" -m pytest -q integration/test_party_http.py integration/test_party_resolve_http.py integration/test_app_readings_http.py
   start "lint" backend "$py" -m ruff check . ../deploy

@@ -85,8 +85,11 @@ jobs:
         uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           enable-cache: false
-      - name: Install pinned firmware JSON headers without hardware access
-        run: uv tool run --python 3.11 --with pip --from platformio==6.1.19 platformio pkg install -d firmware -e xiao_device
+      - name: Install only the pinned firmware JSON headers
+        # The version comes from platformio.ini. Naming the library skips the ESP32 toolchain.
+        run: |
+          library=$(sed -n 's/^lib_deps = \(bblanchon\/ArduinoJson@[0-9.]*\).*/\1/p' firmware/platformio.ini)
+          uv tool run --python 3.11 --with pip --from platformio==6.1.19 platformio pkg install -d firmware -e xiao_device --no-save --library "$library"
       - name: Install locked backend development dependencies
         working-directory: backend
         run: uv sync --locked --python 3.12

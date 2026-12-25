@@ -5,7 +5,8 @@
 set -uo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
 unset PYTHONPATH VIRTUAL_ENV KICKBAC_DB_PATH
-UV=$(command -v uv || echo "$LOCALAPPDATA/hermes/bin/uv.exe")
+# On Nicholas's PC a Linux build called plain "uv" comes first on the path.
+UV=$(command -v uv.exe || command -v uv) || { echo "uv is not installed"; exit 1; }
 PIO="$UV tool run --python 3.11 --with pip --from platformio==6.1.19 platformio"
 [ -d D:/nicho/.platformio ] && export PLATFORMIO_CORE_DIR=D:/nicho/.platformio
 logs=$(mktemp -d); trap 'rm -rf "$logs"' EXIT
@@ -34,11 +35,15 @@ if [ $backend = 1 ]; then
   start "HTTP integration" backend "$py" -m pytest -q integration/test_party_http.py integration/test_party_resolve_http.py integration/test_app_readings_http.py
   start "lint" backend "$py" -m ruff check . ../deploy
   start "format" backend "$py" -m ruff format --check . ../deploy
+  start "compile" backend "$py" -m compileall -q kickbac ../deploy
   start "simulator" backend "$py" -m kickbac.simulator
   start "Auth0 actions" backend node --test auth0/test-twilio-verify.cjs
 fi
 if [ $firmware = 1 ]; then
   $PIO pkg install -d firmware -e xiao_device > "$logs/packages" 2>&1 || { cat "$logs/packages"; exit 1; }
+  ruff="$UV tool run --from ruff==0.17.1 ruff"
+  start "firmware helper lint" . $ruff check --config backend/pyproject.toml firmware/tools firmware/tests
+  start "firmware helper format" . $ruff format --check --config backend/pyproject.toml firmware/tools firmware/tests
   start "firmware host tests" . bash firmware/test_host.sh
   start "firmware builds" . $PIO run -d firmware -e xiao_usb -e xiao_wifi -e xiao_device
   [ $backend = 1 ] && start "backend to firmware decoder" backend "$py" -m pytest -q integration/test_firmware_wire.py

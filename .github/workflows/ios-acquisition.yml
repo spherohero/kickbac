@@ -70,6 +70,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile unsigned simulator app
-        run: xcodebuild -project ios/KickBAC.xcodeproj -scheme KickBAC -configuration ${{ matrix.configuration }} -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/kickbac-native-build" CODE_SIGNING_ALLOWED=NO build -quiet
+        # arm64 only: phones and current Macs. Release would otherwise build Intel simulators too.
+        run: xcodebuild -project ios/KickBAC.xcodeproj -scheme KickBAC -configuration ${{ matrix.configuration }} -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/kickbac-native-build" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build -quiet
       - name: Check build left tracked sources unchanged
         run: git diff --exit-code

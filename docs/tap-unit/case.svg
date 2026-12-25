@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#1d2733">
+  <title>Side view of the tap unit: breath path at the left, electronics and battery at the right</title>
+  <defs>
+    <marker id="air" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#2f7fb8"/></marker>
+  </defs>
+  <rect width="1180" height="560" fill="#ffffff"/>
+  <text x="40" y="42" font-size="20">Side view, cut open</text>
+  <text x="40" y="66" fill="#5b6875">Not to scale. Body about 120 x 58 x 32 mm, plus the straw</text>
+
+  <!-- body shell -->
+  <path d="M221 170H1080a16 16 0 0 1 16 16V394a16 16 0 0 1-16 16H221a16 16 0 0 1-16-16V186a16 16 0 0 1 16-16z" fill="#f4f6f8" stroke="#1d2733" stroke-width="3"/>
+  <!-- inlet tube -->
+  <path d="M205 264H300V316H205z" fill="#ffffff"/>
+  <path d="M205 262H300M205 318H300" stroke="#1d2733" stroke-width="3"/>
+  <path d="M205 264V316" stroke="#ffffff" stroke-width="5"/>
+  <!-- straw -->
+  <rect x="40" y="269" width="202" height="42" fill="#ffffff" stroke="#5b6875" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- wall with hole -->
+  <path d="M300 170V282M300 298V410" stroke="#1d2733" stroke-width="7"/>
+  <!-- chamber back wall and seal -->
+  <path d="M462 170V236M462 344V410" stroke="#1d2733" stroke-width="7"/>
+  <rect x="455" y="236" width="14" height="14" fill="#c8553d"/>
+  <rect x="455" y="330" width="14" height="14" fill="#c8553d"/>
+  <!-- MQ-3 -->
+  <rect x="380" y="250" width="92" height="80" rx="8" fill="#d9dee4" stroke="#1d2733" stroke-width="2"/>
+  <rect x="472" y="262" width="26" height="56" fill="#eef1f4" stroke="#1d2733" stroke-width="2"/>
+  <rect x="498" y="216" width="8" height="148" fill="#2f6fb0"/>
+  <text x="426" y="295" text-anchor="middle">MQ-3</text>
+  <!-- vents -->
+  <path d="M340 410h22M376 410h22M412 410h22" stroke="#ffffff" stroke-width="8"/>
+  <!-- airflow -->
+  <g stroke="#2f7fb8" stroke-width="3" fill="none">
+    <path d="M62 290H280" marker-end="url(#air)"/>
+    <path d="M304 290H366" marker-end="url(#air)"/>
+    <path d="M345 300C340 350 350 370 351 436" marker-end="url(#air)"/>
+    <path d="M362 344C380 366 387 390 387 436" marker-end="url(#air)"/>
+    <path d="M400 344C416 366 423 390 423 436" marker-end="url(#air)"/>
+  </g>
+  <!-- pressure tube -->
+  <path d="M262 262V214Q262 196 280 196H292" stroke="#7a57a8" stroke-width="7" fill="none"/>
+  <path d="M308 196H560" stroke="#7a57a8" stroke-width="7" fill="none"/>
+  <rect x="560" y="182" width="62" height="28" rx="4" fill="#ece5f5" stroke="#7a57a8" stroke-width="2"/>
+  <!-- upper deck: perfboard, XIAO, 6106 -->
+  <rect x="560" y="292" width="300" height="8" fill="#b88a4a"/>
+  <rect x="610" y="246" width="110" height="46" rx="4" fill="#e6efe9" stroke="#1d2733" stroke-width="2"/>
+  <text x="665" y="274" text-anchor="middle">XIAO</text>
+  <rect x="762" y="258" width="62" height="34" rx="3" fill="#eef1f4" stroke="#1d2733" stroke-width="2"/>
+  <text x="793" y="280" text-anchor="middle" font-size="13">Q1</text>
+  <rect x="930" y="252" width="150" height="48" rx="4" fill="#e8edf6" stroke="#1d2733" stroke-width="2"/>
+  <text x="996" y="281" text-anchor="middle">Charger</text>
+  <rect x="1062" y="262" width="38" height="28" rx="8" fill="#1d2733"/>
+  <!-- battery -->
+  <rect x="560" y="338" width="420" height="52" rx="6" fill="#f3e3b5" stroke="#1d2733" stroke-width="2"/>
+  <text x="770" y="370" text-anchor="middle">Battery, 60 x 50 x 7.3 mm</text>
+  <!-- NFC -->
+  <rect x="880" y="174" width="150" height="7" fill="#1f8a5b"/>
+
+  <!-- callouts -->
+  <g stroke="#8a96a3" stroke-width="1.4" fill="none">
+    <path d="M120 311V470"/><path d="M262 214V120"/><path d="M300 290V500"/><path d="M591 182V120"/>
+    <path d="M462 343V500"/><path d="M955 174V120"/><path d="M1100 276H1130V470"/><path d="M770 390V470"/>
+  </g>
+  <g fill="#1d2733">
+    <text x="40" y="490">New straw per person</text>
+    <text x="150" y="112">Pressure tap, before the hole</text>
+    <text x="226" y="520">3.2 mm hole</text>
+    <text x="400" y="520">Seal, never silicone: no breath past here</text>
+    <text x="480" y="112">Pressure sensor, dead-end tube, highest point</text>
+    <text x="880" y="112">NFC sticker inside the lid</text>
+    <text x="330" y="462" fill="#2f7fb8">Vents, facing down</text>
+    <text x="700" y="490">Air gap all round, far from the MQ-3</text>
+    <text x="1056" y="490">USB-C, charge</text>
+  </g>
+</svg>

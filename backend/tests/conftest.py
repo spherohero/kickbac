@@ -1,4 +1,5 @@
 import shutil
+import sqlite3
 import time
 from datetime import UTC, datetime
 
@@ -10,8 +11,20 @@ from fastapi.testclient import TestClient
 from kickbac.app import create_app
 from kickbac.auth import JWTVerifier
 from kickbac.cli import provision_device
-from kickbac.db import initialize
+from kickbac.db import ClosingConnection, initialize
 from kickbac.settings import Settings
+
+
+# A test database never has to survive a power cut, so commits skip the disk sync.
+@pytest.fixture(scope="session", autouse=True)
+def no_disk_sync():
+    def connect(self, *args, **kwargs):
+        sqlite3.Connection.__init__(self, *args, **kwargs)
+        self.execute("PRAGMA synchronous=OFF")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ClosingConnection, "__init__", connect)
+        yield
 
 
 # One key and one migrated database per run; every test copies its own database.

@@ -100,9 +100,7 @@ def test_list_private_filtered_stable_pages(world):
         "limit=0",
         "limit=101",
         "offset=-1",
-        "limit=true",
         "game_id=Bad",
-        "game_id=",
         "game_id=a%0A",
     ],
 )

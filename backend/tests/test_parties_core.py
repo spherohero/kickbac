@@ -8,16 +8,14 @@ def test_private_body_parser_and_errors(world):
     from fastapi.testclient import TestClient
 
     c, users, _, _, _ = world
-    paths = ["/v1/parties"]
-    for path in paths:
-        for content, expected in [
-            (b"[" * 2000, 422),
-            (b"\xff", 422),
-            (b" " * 32769, 413),
-        ]:
-            r = c.post(path, content=content, headers=users["alice"])
-            assert r.status_code == expected
-            assert r.headers["cache-control"] == "no-store"
+    for content, expected in [
+        (b"[" * 2000, 422),
+        (b"\xff", 422),
+        (b" " * 32769, 413),
+    ]:
+        r = c.post("/v1/parties", content=content, headers=users["alice"])
+        assert r.status_code == expected
+        assert r.headers["cache-control"] == "no-store"
     for path in [
         "/v1/parties",
         "/v1/me/parties",
@@ -187,8 +185,7 @@ def test_operator_grant_requires_registered_device_and_opaque_subject(
     from kickbac.db import connect
 
     c, _, _, _, path = world
-    grant = getattr(cli, "grant_party_device", None)
-    assert callable(grant)
+    grant = cli.grant_party_device
     for subject in ["", "   "]:
         with pytest.raises(ValueError):
             grant(path, "one", subject)

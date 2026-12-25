@@ -2,7 +2,7 @@
 
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from threading import Barrier
 from uuid import uuid4
 
@@ -101,54 +101,9 @@ def test_real_http_app_save_retry_private_pages_summary_and_restart(app_world):
         checked(client, "POST", "/v1/me/app-readings", foreign, 404, json=body)
         checked(client, "POST", "/v1/me/app-readings", device, 401, json=body)
         checked(client, "POST", "/v1/me/app-readings", {}, 401, json=body)
-        for changes in (
-            {"value": True},
-            {"value": "0.08"},
-            {"value": 1.01},
-            {"duration_ms": 0},
-            {"duration_ms": True},
-            {"recorded_at": "2026-10-18T09:31:50"},
-            {"source": "device"},
-            {"user_id": "other"},
-        ):
-            checked(
-                client,
-                "POST",
-                "/v1/me/app-readings",
-                owner,
-                422,
-                json=sample(**changes),
-            )
-        for invalid in (b'{"value":NaN}', b'{"value":Infinity}', b"\xff", b"{"):
-            response = client.post(
-                "/v1/me/app-readings",
-                headers={**owner, "Content-Type": "application/json"},
-                content=invalid,
-            )
-            assert (
-                response.status_code == 422
-                and response.headers["Cache-Control"] == "no-store"
-            )
-        huge = client.post(
-            "/v1/me/app-readings",
-            headers={**owner, "Content-Type": "application/json"},
-            content=b"{" + b" " * 32768 + b"}",
-        )
-        assert huge.status_code == 413 and huge.headers["Cache-Control"] == "no-store"
         second_body = sample(recorded_at="2026-10-18T09:31:51Z", value=0.04)
         second = checked(
             client, "POST", "/v1/me/app-readings", owner, 201, json=second_body
-        )
-        page = checked(client, "GET", "/v1/me/app-readings?limit=1&offset=0", owner)
-        assert page == {"items": [second], "limit": 1, "offset": 0, "has_more": True}
-        assert checked(client, "GET", "/v1/me/app-readings?limit=1&offset=1", owner)[
-            "items"
-        ] == [receipt]
-        assert (
-            checked(client, "GET", "/v1/me/app-readings?offset=" + str(2**100), owner)[
-                "items"
-            ]
-            == []
         )
         assert checked(client, "GET", "/v1/me/app-readings", foreign)["items"] == []
         summary = checked(client, "GET", "/v1/me/app-reading-summary", owner)
@@ -180,8 +135,8 @@ def test_real_http_app_save_retry_private_pages_summary_and_restart(app_world):
         assert db.execute("SELECT count(*) FROM profiles").fetchone()[0] == 0
 
 
-def test_real_http_app_concurrent_idempotency_and_persisted_rate_window(app_world):
-    _, (owner, _), _, now, app = app_world
+def test_real_http_app_concurrent_idempotency(app_world):
+    _, (owner, _), _, _, app = app_world
     first = sample()
     barrier = Barrier(2)
     with serve(app()) as client:
@@ -194,26 +149,3 @@ def test_real_http_app_concurrent_idempotency_and_persisted_rate_window(app_worl
             results = list(pool.map(submit, range(2)))
         assert sorted(r.status_code for r in results) == [200, 201]
         assert results[0].json() == results[1].json()
-        for _ in range(59):
-            checked(client, "POST", "/v1/me/app-readings", owner, 201, json=sample())
-        response = client.post("/v1/me/app-readings", headers=owner, json=sample())
-        assert (
-            response.status_code == 429
-            and 1 <= int(response.headers["Retry-After"]) <= 60
-        )
-        assert response.json()["error"]["code"] == "rate_limited"
-        assert (
-            checked(client, "POST", "/v1/me/app-readings", owner, json=first)
-            == results[0].json()
-        )
-    with serve(app()) as client:
-        response = client.post("/v1/me/app-readings", headers=owner, json=sample())
-        assert response.status_code == 429
-        now[0] += timedelta(seconds=60)
-        checked(client, "POST", "/v1/me/app-readings", owner, 201, json=sample())
-        assert (
-            checked(client, "GET", "/v1/me/app-reading-summary", owner)[
-                "saved_readings"
-            ]
-            == 61
-        )

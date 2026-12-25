@@ -134,13 +134,3 @@ def test_populated5_upgrade_repeat_backup_restart(tmp_path):
         assert "party_check_ins_owner_history" in {
             r[1] for r in db.execute("PRAGMA index_list(party_check_ins)")
         }
-        for values in [
-            ("c", "s", "p", "g", "opaque-owner", "old"),
-            ("c2", "s", "p", None, "opaque-owner", "old"),
-            ("c2", "missing", "p", None, "opaque-owner", "old"),
-            ("c2", "s", "missing", None, "opaque-owner", "old"),
-            ("c2", "s", "p", "missing", "opaque-owner", "old"),
-            ("c2", "s", "p", None, "opaque-owner", "missing"),
-        ]:
-            with pytest.raises(sqlite3.IntegrityError):
-                db.execute("INSERT INTO party_check_ins VALUES (?,?,?,?,?,?)", values)

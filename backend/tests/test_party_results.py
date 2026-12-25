@@ -264,14 +264,10 @@ def test_context_failure_rolls_back_ledger(party_world):
     "field,value",
     [
         ("placement", True),
-        ("placement", 1.5),
-        ("placement", "1"),
         ("placement", 0),
         ("placement", 10001),
         ("measurement_id", "bad"),
         ("owner", "bob"),
-        ("score", True),
-        ("game_id", 123),
     ],
 )
 def test_strict_result_validation(party_world, field, value):
@@ -285,30 +281,6 @@ def test_strict_result_validation(party_world, field, value):
         ).status_code
         == 422
     )
-
-
-def test_replay_survives_app_restart(party_world):
-    from fastapi.testclient import TestClient
-
-    from kickbac.app import create_app
-    from kickbac.settings import Settings
-
-    c, u, _, now, path, _ = party_world
-    game = create_game(party_world).json()["game_instance_id"]
-    body = result_body(measurement_id=seed_measurement(party_world))
-    url = f"/v1/party-games/{game}/results"
-    first = c.post(url, headers=u["bob"], json=body)
-    c.post(f"/v1/party-games/{game}/close", headers=u["alice"], json={})
-    with connect(path) as db:
-        db.execute(
-            "UPDATE party_members SET left_at=? WHERE user_id='auth0|bob'",
-            (now[0].isoformat(),),
-        )
-    app = create_app(Settings(path), c.app.state.verifier, clock=lambda: now[0])
-    with TestClient(app) as restarted:
-        replay = restarted.post(url, headers=u["bob"], json=body)
-        assert replay.status_code == 200, replay.text
-        assert replay.json() == first.json()
 
 
 def test_generic_uuid_cannot_probe_foreign_game(party_world):

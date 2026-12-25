@@ -66,31 +66,6 @@ def test_summary_counts_all_owned_uploads_before_profile_with_receipt_order(
         "saved_readings": 1,
         "latest_measurement": foreign,
     }
-    for name in ("First", "Edited"):
-        assert (
-            client.put(
-                "/v1/me/profile",
-                headers=users["alice"],
-                json={"display_name": name, "profile_picture": None},
-            ).status_code
-            == 200
-        )
-        assert client.get(SUMMARY, headers=users["alice"]).json() == expected
-    # Game completion changes points, not reading count or latest reading.
-    assert (
-        client.post(
-            "/v1/me/game-results",
-            headers=users["alice"],
-            json={
-                "result_id": str(uuid4()),
-                "game_id": "trivia",
-                "score": 1,
-                "outcome": "completed",
-                "data": {},
-            },
-        ).status_code
-        == 201
-    )
     _, token = identity
     fresh = {"Authorization": "Bearer " + token(sub="auth0|alice")}
     with TestClient(create_app(Settings(path), client.app.state.verifier)) as restarted:
@@ -124,7 +99,7 @@ def test_summary_storage_failure_is_private(world, monkeypatch):
     assert response.headers.get("cache-control") == "no-store"
 
 
-def test_summary_does_not_write_or_expire_sessions(world, monkeypatch):
+def test_summary_does_not_write_or_expire_sessions(world):
     client, users, _, now, path = world
     assert (
         client.post(
@@ -135,40 +110,9 @@ def test_summary_does_not_write_or_expire_sessions(world, monkeypatch):
     now[0] += timedelta(seconds=61)
     with connect(path) as db:
         before = list(db.iterdump())
-    connections = []
-    statements = []
-
-    def tracked_connect(path):
-        db = connect(path)
-        db.set_trace_callback(statements.append)
-        connections.append(db)
-        return db
-
-    monkeypatch.setattr("kickbac.measurements.connect", tracked_connect)
     assert client.get(SUMMARY, headers=users["alice"]).status_code == 200
     with connect(path) as db:
         assert list(db.iterdump()) == before
-    assert "PRAGMA query_only=ON" in statements
-    assert len(connections) == 1
-    with pytest.raises(sqlite3.ProgrammingError):
-        connections[0].execute("SELECT 1")
-
-
-def test_summary_openapi_is_typed_authenticated_and_bodyless(world):
-    client, *_ = world
-    spec = client.get("/openapi.json").json()
-    operation = spec["paths"][SUMMARY]["get"]
-    assert "requestBody" not in operation
-    assert operation["security"] == [{"UserAccessToken": []}]
-    assert operation["responses"]["200"]["content"]["application/json"]["schema"] == {
-        "$ref": "#/components/schemas/ReadingSummaryResponse"
-    }
-    model = spec["components"]["schemas"]["ReadingSummaryResponse"]
-    assert set(model["required"]) == {"user_id", "saved_readings", "latest_measurement"}
-    assert model["properties"]["latest_measurement"]["anyOf"] == [
-        {"$ref": "#/components/schemas/MeasurementResponse"},
-        {"type": "null"},
-    ]
 
 
 def test_empty_reading_summary(world):

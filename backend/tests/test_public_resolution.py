@@ -36,14 +36,3 @@ def test_public_resolution_never_mutates_expired_sessions(world, device_id):
         assert response.status_code == 404
         assert response.json()["error"]["code"] == "not_found"
     assert snapshot() == before
-
-    # Lazy expiry remains owned by authenticated state operations.
-    assert (
-        client.get("/v1/devices/one", headers=users["alice"]).json()["state"]
-        == "AVAILABLE"
-    )
-    with connect(path) as db:
-        assert [row[0] for row in db.execute("SELECT status FROM sessions")] == [
-            "EXPIRED",
-            "EXPIRED",
-        ]

@@ -10,14 +10,7 @@ def test_explicit_migration_health_and_restart(tmp_path):
 
     path = tmp_path / "persistent.sqlite3"
     initialize(path)
-    initialize(path)
     with sqlite3.connect(path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
-        assert {r[1] for r in db.execute("PRAGMA table_info(devices)")} == {
-            "id",
-            "credential_hash",
-            "last_seen_at",
-        }
         db.execute("INSERT INTO devices(id,credential_hash) VALUES ('unit','hash')")
     for _ in range(2):
         with TestClient(

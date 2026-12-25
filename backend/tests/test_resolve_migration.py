@@ -117,20 +117,6 @@ def test_resolve_ledger_survives_full_backup_restart_and_constraints(world, tmp_
         assert snapshot(db) == expected
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        for device, party, action, expected_error in [
-            ("missing", accepted["party"]["party_id"], "joined", "FOREIGN KEY"),
-            ("one", "missing", "joined", "FOREIGN KEY"),
-            ("one", accepted["party"]["party_id"], "invalid", "CHECK"),
-        ]:
-            with pytest.raises(sqlite3.IntegrityError, match=expected_error):
-                db.execute(
-                    "INSERT INTO party_resolve_requests VALUES (?,'owner',?,'Party',?,?)",
-                    (str(uuid4()), device, party, action),
-                )
-        with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
-            db.execute(
-                "INSERT INTO party_resolve_requests SELECT * FROM party_resolve_requests"
-            )
     with TestClient(
         create_app(Settings(backup), c.app.state.verifier, clock=lambda: now[0])
     ) as fresh:

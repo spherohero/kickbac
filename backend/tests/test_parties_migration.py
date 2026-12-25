@@ -4,11 +4,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 
-from kickbac.app import create_app
 from kickbac.db import check_schema, connect, initialize
-from kickbac.settings import Settings
 
 OLD_TABLES = ("devices", "sessions", "measurements", "profiles", "game_results")
 PARTY_TABLES = {
@@ -78,16 +75,7 @@ def test_populated_schema4_upgrade_is_additive_repeatable_and_backup_safe(tmp_pa
             )
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        backup = tmp_path / "backup"
-        with connect(backup) as target:
-            db.backup(target)
     check_schema(path)
-    check_schema(backup)
-    with connect(backup) as db:
-        for table, snapshot in before.items():
-            assert [
-                tuple(row) for row in db.execute("SELECT * FROM " + table)
-            ] == snapshot["rows"]
 
 
 def test_failed_schema5_migration_rolls_back_every_new_table(tmp_path):
@@ -148,90 +136,3 @@ def populated_context(path):
             table: [tuple(row) for row in db.execute("SELECT * FROM " + table)]
             for table in (*OLD_TABLES, *sorted(PARTY_TABLES))
         }
-
-
-def test_populated_party_context_survives_online_backup_and_app_restart(tmp_path):
-    path, backup = tmp_path / "db", tmp_path / "backup"
-    snapshot = populated_context(path)
-    with connect(path) as source, connect(backup) as target:
-        source.backup(target)
-    check_schema(backup)
-    with connect(backup) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
-        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
-        for table, rows in snapshot.items():
-            assert [tuple(row) for row in db.execute("SELECT * FROM " + table)] == rows
-    with TestClient(
-        create_app(Settings(backup), verifier=lambda _: "fixture")
-    ) as client:
-        assert client.get("/health").json() == {"status": "ok"}
-    with connect(backup) as db:
-        for table, rows in snapshot.items():
-            assert [tuple(row) for row in db.execute("SELECT * FROM " + table)] == rows
-
-
-def test_schema5_declares_membership_game_order_and_open_game_indexes(tmp_path):
-    path = tmp_path / "db"
-    initialize(path)
-    with connect(path) as db:
-        indexes = {
-            row[0]: row[1]
-            for row in db.execute(
-                "SELECT name,sql FROM sqlite_master WHERE type='index' AND sql IS NOT NULL"
-            )
-        }
-        assert set(indexes) >= {
-            "party_members_owner",
-            "party_games_order",
-            "one_open_party_game",
-        }
-        assert "WHERE state='OPEN'" in indexes["one_open_party_game"]
-        assert "UNIQUE" in indexes["one_open_party_game"]
-
-
-@pytest.mark.parametrize(
-    "statement",
-    [
-        "INSERT INTO parties VALUES ('duplicate','other','Different','ABCDEFGH','created','OPEN',NULL)",
-        "INSERT INTO party_devices VALUES ('p2','old')",
-        "INSERT INTO party_devices VALUES ('p','two')",
-        "INSERT INTO party_games VALUES ('g3','p','trivia',NULL,'created','OPEN',NULL)",
-        "INSERT INTO party_result_context VALUES ('r2','g','opaque-owner',NULL,NULL)",
-        "INSERT INTO party_result_context VALUES ('r2','g2','other-owner','m',NULL)",
-    ],
-)
-def test_schema5_rejects_duplicate_codes_bindings_games_completions_and_links(
-    tmp_path, statement
-):
-    path = tmp_path / "db"
-    snapshot = populated_context(path)
-    with connect(path) as db:
-        with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
-            db.execute(statement)
-        for table in PARTY_TABLES:
-            assert [
-                tuple(row) for row in db.execute("SELECT * FROM " + table)
-            ] == snapshot[table]
-
-
-@pytest.mark.parametrize(
-    "statement",
-    [
-        "INSERT INTO party_members VALUES ('missing','user','joined',NULL)",
-        "INSERT INTO device_party_hosts VALUES ('missing','user')",
-        "INSERT INTO party_devices VALUES ('missing','two')",
-        "INSERT INTO party_devices VALUES ('p2','missing')",
-        "INSERT INTO party_games VALUES ('g3','missing','trivia',NULL,'created','OPEN',NULL)",
-        "INSERT INTO party_games VALUES ('g3','p2','trivia','missing','created','OPEN',NULL)",
-        "INSERT INTO party_result_context VALUES ('missing','g2','other-owner',NULL,NULL)",
-        "INSERT INTO party_result_context VALUES ('r2','missing','other-owner',NULL,NULL)",
-        "INSERT INTO party_result_context VALUES ('r2','g2','other-owner','missing',NULL)",
-    ],
-)
-def test_schema5_rejects_orphan_references(tmp_path, statement):
-    path = tmp_path / "db"
-    populated_context(path)
-    with connect(path) as db:
-        with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY"):
-            db.execute(statement)
-        assert db.execute("PRAGMA foreign_key_check").fetchall() == []

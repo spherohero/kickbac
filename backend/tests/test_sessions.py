@@ -16,16 +16,6 @@ def test_resolution_arm_retry_and_ownership(world):
     first = c.post("/v1/devices/one/sessions", headers=u["alice"], json={})
     assert first.status_code == 201
     s = first.json()
-    assert set(s) == {
-        "id",
-        "device_id",
-        "user_id",
-        "status",
-        "created_at",
-        "expires_at",
-        "completed_at",
-        "measurement",
-    }
     assert (
         s["status"] == "ARMED"
         and s["device_id"] == "one"

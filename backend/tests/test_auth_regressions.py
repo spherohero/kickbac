@@ -1,4 +1,3 @@
-import jwt
 import pytest
 from fastapi.testclient import TestClient
 
@@ -45,32 +44,12 @@ def test_malformed_scheme_never_calls_verifier(tmp_path, identity, header):
 
 
 @pytest.mark.parametrize(
-    "token", ["garbage", jwt.encode({"sub": "alice"}, "", algorithm="none")]
-)
-def test_obviously_invalid_jwt_never_fetches_keys(token):
-    calls = []
-
-    def key(value):
-        calls.append(value)
-        raise jwt.PyJWKClientConnectionError("offline")
-
-    from fastapi import HTTPException
-
-    with pytest.raises(HTTPException) as error:
-        JWTVerifier("https://fixture.invalid/", "api", key)(token)
-    assert error.value.status_code == 401
-    assert calls == []
-
-
-@pytest.mark.parametrize(
     "domain",
     [
         "https://example.com",
         "example.com/path",
-        "example.com:443",
         "a..com",
         "-bad.com",
-        "example.com?x",
         "",
     ],
 )

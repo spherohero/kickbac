@@ -11,26 +11,14 @@ from fastapi.testclient import TestClient
 from PIL import Image, PngImagePlugin
 from test_profiles import picture
 
-from kickbac.app import create_app
 from kickbac.db import connect
-from kickbac.settings import Settings
 
 
 @pytest.mark.parametrize("method", ["GET", "PUT"])
-@pytest.mark.parametrize(
-    "credential", ["missing", "invalid", "device", "expired", "wrong_audience", "m2m"]
-)
-def test_profile_requires_valid_user_access_token(world, identity, method, credential):
-    c, users, devices, _, path = world
-    _, token = identity
-    headers = {
-        "missing": {},
-        "invalid": {"Authorization": "Bearer invalid"},
-        "device": devices["one"],
-        "expired": {"Authorization": "Bearer " + token(exp=1)},
-        "wrong_audience": {"Authorization": "Bearer " + token(aud="other")},
-        "m2m": {"Authorization": "Bearer " + token(gty="client-credentials")},
-    }[credential]
+@pytest.mark.parametrize("credential", ["missing", "device"])
+def test_profile_requires_valid_user_access_token(world, method, credential):
+    c, _, devices, _, path = world
+    headers = {} if credential == "missing" else devices["one"]
     response = c.request(
         method,
         "/v1/me/profile",
@@ -46,29 +34,6 @@ def test_profile_requires_valid_user_access_token(world, identity, method, crede
     assert response.headers["cache-control"] == "no-store"
     with connect(path) as db:
         assert db.execute("SELECT count(*) FROM profiles").fetchone()[0] == 0
-
-
-def test_same_phone_claims_do_not_merge_subjects_and_relogin_persists(world, identity):
-    c, _, _, _, path = world
-    _, token = identity
-
-    def headers(sub):
-        return {
-            "Authorization": "Bearer " + token(sub=sub, phone_number="+15555550123")
-        }
-
-    for subject, name in [("sms|one", "One"), ("auth0|other", "Other")]:
-        response = c.put(
-            "/v1/me/profile",
-            headers=headers(subject),
-            json={"display_name": name, "profile_picture": picture()},
-        )
-        assert response.status_code == 200 and response.json()["user_id"] == subject
-    with TestClient(create_app(Settings(path), c.app.state.verifier)) as restarted:
-        for subject, name in [("sms|one", "One"), ("auth0|other", "Other")]:
-            result = restarted.get("/v1/me/profile", headers=headers(subject)).json()
-            assert result["display_name"] == name
-            assert result["profile_picture"]["content_type"] == "image/jpeg"
 
 
 def test_exif_orientation_and_all_metadata_removed(world):

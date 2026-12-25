@@ -1,3 +1,4 @@
+import shutil
 import time
 from datetime import UTC, datetime
 
@@ -13,10 +14,28 @@ from kickbac.db import initialize
 from kickbac.settings import Settings
 
 
-@pytest.fixture
-def identity():
-    private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+# One key and one migrated database per run; every test copies its own database.
+@pytest.fixture(scope="session")
+def signing_key():
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
+
+@pytest.fixture(scope="session")
+def provisioned(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("provisioned")
+    initialize(folder / "db")
+    device_headers = {}
+    for device in ["one", "two"]:
+        target = folder / (device + ".secret")
+        provision_device(folder / "db", device, target)
+        device_headers[device] = {
+            "Authorization": "Bearer " + target.read_text().strip()
+        }
+    return folder / "db", device_headers
+
+
+@pytest.fixture
+def identity(signing_key):
     def token(**overrides):
         payload = {
             "iss": "https://fixture.invalid/",
@@ -25,23 +44,19 @@ def identity():
             "exp": int(time.time()) + 300,
         }
         payload.update(overrides)
-        return jwt.encode(payload, private, algorithm="RS256", headers={"typ": "JWT"})
+        return jwt.encode(
+            payload, signing_key, algorithm="RS256", headers={"typ": "JWT"}
+        )
 
-    return private, token
+    return signing_key, token
 
 
 @pytest.fixture
-def world(tmp_path, identity):
+def world(tmp_path, identity, provisioned):
     private, token = identity
+    template, device_headers = provisioned
     path = tmp_path / "db"
-    initialize(path)
-    device_headers = {}
-    for device in ["one", "two"]:
-        target = tmp_path / (device + ".secret")
-        provision_device(path, device, target)
-        device_headers[device] = {
-            "Authorization": "Bearer " + target.read_text().strip()
-        }
+    shutil.copyfile(template, path)
     now = [datetime(2026, 10, 17, tzinfo=UTC)]
     verifier = JWTVerifier(
         "https://fixture.invalid/", "kickbac-api", lambda t: private.public_key()
@@ -54,7 +69,7 @@ def world(tmp_path, identity):
                 u: {"Authorization": "Bearer " + token(sub="auth0|" + u)}
                 for u in ["alice", "bob"]
             },
-            device_headers,
+            {name: dict(headers) for name, headers in device_headers.items()},
             now,
             path,
         )

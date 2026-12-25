@@ -28,6 +28,16 @@
 - **Result.** Kept until the phone writes DONE, or for 120 seconds.
 - **Reset.** The heater is off at every reset. A test in progress is lost and must be started again.
 
+**Status light.** The XIAO's own yellow light, seen through a small hole:
+
+| Light | Meaning |
+|---|---|
+| Off | Asleep, standing by or charging |
+| One blink a second | Warming up, or the sensor is recovering |
+| On | Ready |
+| Fast blinking | Blow now, and keep going until it stops |
+| Two short blinks, then a pause | Needs charging or attention. The app says which |
+
 ## Bluetooth service
 
 Service `4b420001-6b69-636b-4241-432d74617001`. The other UUIDs differ only in the first group. Numbers are little-endian. IDs are the 16 UUID bytes in their written order.
@@ -82,6 +92,8 @@ Service `4b420001-6b69-636b-4241-432d74617001`. The other UUIDs differ only in t
 | 8 | power_fault | The breathalyzer needs attention |
 | 9 | bad_command | Update the app |
 
+**Bench builds only.** `4b420006` streams raw readings ten times a second: pressure counts (i32), MQ-3 counts (u16), AO in 0.1 mV (u16), 5 V rail in mV (u16), battery in mV (u16). It shows the sensors working without USB, which must stay unplugged while the battery is connected. Leave it out of normal builds.
+
 ## What counts as a blow
 
 1. The unit keeps measuring still-air pressure until the blow starts. This matters: the sensor's zero can drift about 32 Pa per degree C.
@@ -130,12 +142,24 @@ No accepted blow means no record. The unit never reports zero in its place. `blo
 ## Unit key
 
 - The unit makes its own key on first start and keeps it in flash. The private key never leaves the board.
-- Over USB the unit prints `KBUNIT <unit ID> <public key hex>`. That line is safe to share. It is registered on the server once.
 - Updating the firmware keeps the key. Erasing the whole flash creates a new one, which must be registered again.
 - A lost, sold or returned unit is revoked on the server. It holds no Wi-Fi password and no server credential.
 - Someone who opens the case could copy the key from flash. Locking it down is permanent on this chip, so it is left out of the prototype.
 
 A signature proves the numbers came from this unit, for this session, unchanged. It does not prove who blew, or that it was human breath.
+
+## Setup over USB
+
+Typed into a serial monitor, with the lid open and the battery unplugged. The pressure sensor works from USB power alone. None of this is possible over Bluetooth, so a nearby phone cannot change it.
+
+| Command | Does |
+|---|---|
+| `info` | Prints `KBUNIT <unit ID> <public key hex>`, the firmware version and the saved settings. That line is safe to share, and it is what gets registered on the server |
+| `name <unit ID>` | Saves the ID it advertises. It must match the server and the sticker, and fit in 29 characters |
+| `zero` | Saves the still-air pressure |
+| `threshold` | Saves the pressure right now, above `zero`, as the blow threshold |
+
+Until a name and a threshold are saved, the unit stays in FAULT.
 
 ## Firmware plan
 
@@ -150,6 +174,8 @@ A new build, `xiao_unit`, beside the old ones. The Wi-Fi and bearer-credential c
 | `ble_link` | The service above | Real phone needed |
 | `sensors` | Pins, ADC and pressure reads | Real board needed |
 
-Add the counter to flash before using it, so a reset can skip a number but never repeat one. Hold the pressure module's clock low whenever its power is off.
+Save the counter to flash before using it, so a reset can skip a number but never repeat one. Hold the pressure module's clock low whenever its power is off.
+
+Updates go in over the XIAO's own USB port. Version 1 has no wireless update.
 
 Library: `h2zero/NimBLE-Arduino@2.5.1`. The feasibility build used 531 KB of flash and 30 KB of RAM.

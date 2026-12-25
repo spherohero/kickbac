@@ -34,14 +34,16 @@ Breathalyzer standards were used only to pick sensible targets: at least 0.1 L/s
 - NFC sticker flat inside the lid, at least 15 mm from the battery and with no board directly behind it. Metal behind a tag stops it reading.
 - The XIAO's antenna on a side wall, away from the battery and the sticker.
 - The 6106's USB-C port through the end wall. The XIAO's own port stays inside, for programming only.
-- One XIAO status light visible through a thin spot or a small hole.
+- Two small holes: one over the XIAO's yellow light, one over the charger board's CHG light.
 - The printed unit ID and a QR code on the outside, for phones that cannot read the sticker.
 
 ## Hygiene
 
 - A new straw for every person. Never share one.
 - Tell players to blow, not suck. The straw leads to a hot sensor.
-- Wipe the socket between people. Leave the heater on for a while after the last blow, so the chamber dries. Lasting condensation weakens the sensor.
+- Wipe the socket between people with an alcohol-free wipe. Alcohol wipes and hand sanitizer set the sensor off.
+- Wait 15 minutes after a drink, food or a cigarette. Alcohol left in the mouth makes any breath tester [read too high](https://www.ecfr.gov/current/title-49/section-40.251).
+- Leave the heater on for a while after the last blow, so the chamber dries. Lasting condensation weakens the sensor.
 - Do not test with lighter gas, sprayed alcohol or by drinking.
 
 ## Set the blow threshold
@@ -49,8 +51,9 @@ Breathalyzer standards were used only to pick sensible targets: at least 0.1 L/s
 This gives the firmware one exact pressure without a pressure meter.
 
 1. Seal the sensor's tube into the top of a jumbo straw with tape.
-2. Lower the straw's open end 25 mm below the surface of a glass of water.
-3. The trapped air is now at 245 Pa. Save that reading as the threshold.
+2. With the straw out of the water, type `zero` over USB.
+3. Lower the straw's open end 25 mm below the surface of a glass of water. The trapped air is now at 245 Pa.
+4. Type `threshold`. The unit saves it.
 
 Through a 3.2 mm hole, 245 Pa is a flow of about 0.1 L/s.
 

@@ -56,10 +56,11 @@ Q1 must be a logic-level part that switches fully at 3.3 V. A 2N7000 or an ordin
 1. Only the 6106 charges the battery. Never connect the battery to the XIAO's BAT pads, which have their own charger.
 2. Do not cut the 6106's charge-rate jumper. At 1 A this battery takes about 3.5 hours. At 500 mA it would need about 6.5, and the charger always stops at 6.
 3. Never feed the XIAO's 3V3 pin.
-4. Unplug the battery before plugging USB into the XIAO for programming.
+4. Unplug the battery before plugging USB into the XIAO. Seeed allows an outside 5 V supply only while its USB is disconnected.
 5. Charge at room temperature and never unattended. The charger board has no battery temperature sensor.
 6. Keep breath, liquid and the MQ-3's heat away from the battery and boards.
 7. No silicone sealant, grease or tubing near the MQ-3. Its vapor ruins the sensor for good.
+8. Plug in the XIAO's supplied antenna before powering it. Bluetooth does not work properly without it, and its tiny connector is only rated for about 30 uses.
 
 ## Bench checks before soldering
 

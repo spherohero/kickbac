@@ -48,7 +48,7 @@ The first tap of the night still sets up or joins the party, exactly as today. I
 ## Decisions for Nicholas
 
 1. **Buy the parts below.** About $34 plus shipping.
-2. **Signed results or phone-reported results.** Signed is recommended. It is about a quarter of the server change, it is already prototyped and tested, and it means nobody has to trust the app.
+2. **Signed results or phone-reported results.** Signed is recommended. It is already prototyped and tested, and nobody has to trust the app.
 3. **Apple Developer Program, $99 a year.** Not needed to build or test. A free account covers [3 phones, and the app must be reinstalled every 7 days](https://developer.apple.com/help/account/basics/about-your-developer-account), so a real party needs it. It also lets a tap open the app on every phone without a per-phone shortcut.
 4. **What a player sees.** BAC stays unavailable. The proposal is a plain number such as "Sensor response: 4.4 times clean air", never a BAC, a color band or a pass/fail. Agree the wording with Liam.
 
@@ -92,6 +92,8 @@ Steps 2 to 4 need only the bare XIAO, so they do not wait for the circuit.
 | Firmware | A feasibility build with the final pins, Bluetooth, signing and sleep compiles on the pinned toolchain: 531 KB flash, 30 KB RAM |
 
 **Not checked:** anything physical. No board, sensor, battery, blow, phone or sticker has been tested. Run times are estimates from datasheets. The app changes have not been compiled.
+
+**FigJam board.** Only a small preview image was available here. Its pictures and layout shaped the case, but its small text could not be read. Compare its must-have list with this page before approving.
 
 ## Limits that do not change
 

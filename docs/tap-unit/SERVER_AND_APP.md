@@ -17,7 +17,15 @@ The server stays the only owner of sessions, results and history. The unit and t
 
 Never stored: Wi-Fi details, a private key, location, or any claim about who blew.
 
-### Migration 009
+## Where it runs
+
+The same place as today: one FastAPI container and one SQLite file on CircleNineteen. No new hosting is needed. Each unit runs one test at a time, so SQLite has plenty of room.
+
+A verified snapshot is taken every day at 03:15 UTC. The server keeps seven, and Nicholas's PC keeps 30.
+
+CircleNineteen is a temporary host. The unit knows no server address, so moving later means restoring a snapshot and changing DNS. No unit, sticker or app has to change.
+
+## Migration 009
 
 Additive. No existing table or row changes.
 
@@ -148,6 +156,8 @@ python -m kickbac.cli revoke-unit kb-demo-01
 ```
 
 Registering replaces any earlier key and permanently disables that unit's old bearer credential. It refuses the published test key, an invalid key, or a unit with a test in progress.
+
+A second unit needs its own ID, key, sticker and QR code. Nothing else changes.
 
 ## Going live
 

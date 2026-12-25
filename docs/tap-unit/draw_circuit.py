@@ -132,7 +132,7 @@ def power(d):
     d.add(elm.Dot().at(node))
     wire(d, node, (node[0], node[1] + 0.4))
     rail(d, (node[0], node[1] + 0.4))
-    tag(d, across(d, elm.Schottky, node, 2.6, "D1  1N5817").end, "XIAO 5V")
+    tag(d, across(d, elm.Schottky, node, 3.6, "D1  1N5817").end, "XIAO 5V")
     tag(d, ps.vu, "USB_PAD")
     tag(d, ps.bat, "BAT_PAD")
     wire(d, ps.g, (ps.g[0] + 0.3, ps.g[1]))

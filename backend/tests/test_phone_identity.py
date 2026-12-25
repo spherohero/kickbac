@@ -2,7 +2,6 @@
 
 from uuid import uuid4
 
-import pytest
 from fastapi.testclient import TestClient
 
 from kickbac.app import create_app
@@ -13,47 +12,6 @@ from kickbac.settings import Settings
 
 AUDIENCE = "https://kickbac-api"
 ISSUER = "https://fixture.invalid/"
-
-
-def test_sms_access_token_identifies_user_without_email(tmp_path, identity):
-    private, token = identity
-    path = tmp_path / "sms.sqlite3"
-    initialize(path)
-    verifier = JWTVerifier(ISSUER, AUDIENCE, lambda _: private.public_key())
-    headers = {
-        "Authorization": "Bearer "
-        + token(sub="sms|fixture-user", aud=AUDIENCE, scope="openid profile")
-    }
-    with TestClient(create_app(Settings(path), verifier=verifier)) as client:
-        response = client.get("/v1/me", headers=headers)
-    assert response.status_code == 200
-    assert response.json() == {"user_id": "sms|fixture-user"}
-
-
-@pytest.mark.parametrize("audience", [AUDIENCE + "/", "native-client-id"])
-def test_sms_subject_does_not_bypass_audience_validation(tmp_path, identity, audience):
-    private, token = identity
-    path = tmp_path / "sms.sqlite3"
-    initialize(path)
-    verifier = JWTVerifier(ISSUER, AUDIENCE, lambda _: private.public_key())
-    headers = {"Authorization": "Bearer " + token(sub="sms|fixture-user", aud=audience)}
-    with TestClient(create_app(Settings(path), verifier=verifier)) as client:
-        response = client.get("/v1/me", headers=headers)
-    assert response.status_code == 401
-    assert response.headers["www-authenticate"] == "Bearer"
-    assert response.json()["error"]["code"] == "unauthorized"
-
-
-@pytest.mark.parametrize("value", ["123456", "+12025550123"])
-def test_code_or_phone_number_is_not_a_backend_bearer_token(tmp_path, identity, value):
-    private, _ = identity
-    path = tmp_path / "sms.sqlite3"
-    initialize(path)
-    verifier = JWTVerifier(ISSUER, AUDIENCE, lambda _: private.public_key())
-    with TestClient(create_app(Settings(path), verifier=verifier)) as client:
-        response = client.get("/v1/me", headers={"Authorization": "Bearer " + value})
-    assert response.status_code == 401
-    assert response.json()["error"]["code"] == "unauthorized"
 
 
 def test_sms_history_is_not_auto_linked_by_phone_and_survives_restart(

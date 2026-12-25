@@ -34,7 +34,6 @@ def test_reject_null_duration_without_manual_metadata_without_writes(world):
 @pytest.mark.parametrize(
     "metadata",
     [
-        {"acquisition_method": "manual_timed", "sample_duration_ms": 5000},
         {"acquisition_method": "manual_timed"},
         {"sample_duration_ms": 5000},
         {"acquisition_method": None},

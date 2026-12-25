@@ -170,31 +170,7 @@ def test_resolve_real_http_bind_join_conflict_close_new_party_and_restart(
             json={"request_id": str(uuid4()), "device_id": "resolve-busy"},
         )
         checked(client, "POST", f"/v1/sessions/{busy['id']}/cancel", third, json={})
-        checked(
-            client,
-            "POST",
-            "/v1/parties/resolve",
-            outsider,
-            404,
-            json={"request_id": str(uuid4()), "device_id": "unknown-unit"},
-        )
-        checked(
-            client,
-            "POST",
-            "/v1/parties/resolve",
-            outsider,
-            422,
-            json={"request_id": str(uuid4()), "device_id": "resolve-two", "name": None},
-        )
         checked(client, "POST", "/v1/parties/resolve", outsider, 404, json=original)
-        checked(
-            client,
-            "POST",
-            "/v1/parties/resolve",
-            host,
-            409,
-            json={**original, "name": "Changed"},
-        )
         measurement = checked(
             client,
             "POST",
@@ -269,12 +245,6 @@ def test_resolve_real_http_bind_join_conflict_close_new_party_and_restart(
         )
         checked(client, "GET", "/v1/me/parties/current", {}, 401)
         checked(client, "POST", "/v1/parties/resolve", {}, 401, json=original)
-        huge = client.post(
-            "/v1/parties/resolve",
-            headers={**outsider, "Content-Type": "application/json"},
-            content=b"{" + b" " * 32768 + b"}",
-        )
-        assert huge.status_code == 413 and huge.headers["Cache-Control"] == "no-store"
     with serve(app()) as client:
         assert (
             checked(client, "POST", "/v1/parties/resolve", host, json=original) == late

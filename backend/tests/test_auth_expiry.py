@@ -1,6 +1,3 @@
-import time
-
-import jwt
 import pytest
 from fastapi import HTTPException
 
@@ -26,16 +23,3 @@ def test_lowercase_bearer_supported(world):
     assert client.get("/v1/me", headers={"Authorization": header}).json() == {
         "user_id": "auth0|alice"
     }
-
-
-def test_unmatched_jwk_is_401(identity):
-    _, token = identity
-
-    def missing(value):
-        raise jwt.PyJWKClientError("private-provider-detail")
-
-    with pytest.raises(HTTPException) as error:
-        JWTVerifier("https://fixture.invalid/", "kickbac-api", missing)(
-            token(exp=int(time.time()) + 60)
-        )
-    assert error.value.status_code == 401

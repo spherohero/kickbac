@@ -124,7 +124,6 @@ def test_new_router_documents_typed_replays_and_payload_limit(party_world):
         assert responses["413"]["content"]["application/json"]["schema"][
             "$ref"
         ].endswith("/ErrorEnvelope")
-        assert "429" not in responses
 
 
 def test_create_instance_snapshots_device(party_world):

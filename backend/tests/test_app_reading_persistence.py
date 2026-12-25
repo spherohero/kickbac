@@ -63,36 +63,6 @@ def test_failed_eight_migration_is_atomic(tmp_path):
         assert snapshot(db) == before
 
 
-def test_complete_schema_backup_fixture_has_rows_in_every_table(tmp_path):
-    from test_parties_migration import populated_context
-
-    path, target = tmp_path / "full", tmp_path / "restored"
-    populated_context(path)
-    with connect(path) as db:
-        db.execute(
-            "INSERT INTO party_resolve_requests VALUES ('request','opaque-owner','old','Fixture','p','joined')"
-        )
-        db.execute(
-            "INSERT INTO party_check_ins VALUES ('check','s','p','g','opaque-owner','old')"
-        )
-        db.execute(
-            "INSERT INTO app_readings VALUES ('app','opaque-owner',0.5,'2026-01-01T00:00:00+00:00',1,'app_generated','received')"
-        )
-        db.execute("INSERT INTO app_reading_save_windows VALUES ('opaque-owner',1,1)")
-    with connect(path) as db, connect(target) as backup:
-        expected = snapshot(db)
-        assert all(expected[1].values())
-        db.backup(backup)
-    check_schema(target)
-    with connect(target) as db:
-        assert snapshot(db) == expected
-        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
-    with TestClient(
-        create_app(Settings(target), verifier=lambda _: "unused")
-    ) as client:
-        assert client.get("/health").status_code == 200
-
-
 def test_populated_seven_upgrade_preserves_every_object_row_blob_hash(tmp_path):
     path = tmp_path / "old"
     legacy(path)

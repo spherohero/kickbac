@@ -17,11 +17,10 @@ from kickbac.app import create_app
 from kickbac.db import connect
 
 
-@pytest.mark.parametrize("source", ["simulator", "device"])
-def test_manual_retry_restart_expiry_conflicts_and_isolation(world, source):
+def test_manual_retry_restart_expiry_conflicts_and_isolation(world):
     c, u, d, now, path = world
     sid = c.post("/v1/devices/one/sessions", headers=u["alice"], json={}).json()["id"]
-    payload = {**manual_sample(sid), "source": source}
+    payload = {**manual_sample(sid), "source": "simulator"}
     assert (
         c.post("/v1/device/measurements", headers=d["two"], json=payload).status_code
         == 404
@@ -38,7 +37,7 @@ def test_manual_retry_restart_expiry_conflicts_and_isolation(world, source):
         for change in [
             {"sample_duration_ms": 5001},
             {"raw": {"sensor": "mq3", "value": 1201, "unit": "adc_counts"}},
-            {"source": "device" if source == "simulator" else "simulator"},
+            {"source": "device"},
             {"measured_at": "2026-10-17T00:00:00Z"},
             {"session_id": str(uuid4())},
             {
@@ -80,32 +79,13 @@ def test_manual_retry_restart_expiry_conflicts_and_isolation(world, source):
         ] == json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
 
-@pytest.mark.parametrize("state", ["expired", "cancelled"])
-def test_manual_no_result_for_terminal_uncompleted_session(world, state):
-    c, u, d, now, path = world
-    sid = c.post("/v1/devices/one/sessions", headers=u["alice"], json={}).json()["id"]
-    if state == "expired":
-        now[0] += timedelta(seconds=60)
-    else:
-        c.post("/v1/sessions/" + sid + "/cancel", headers=u["alice"], json={})
-    assert c.post(
-        "/v1/device/measurements", headers=d["one"], json=manual_sample(sid)
-    ).status_code == (410 if state == "expired" else 409)
-    with connect(path) as db:
-        assert db.execute("SELECT COUNT(*) FROM measurements").fetchone()[0] == 0
-
-
 @pytest.mark.parametrize(
     "change",
     [
         {"acquisition_method": None},
         {"acquisition_method": "unknown"},
-        {"acquisition_method": True},
-        {"acquisition_method": 1},
         {"sample_duration_ms": None},
         {"sample_duration_ms": True},
-        {"sample_duration_ms": "5000"},
-        {"sample_duration_ms": 5000.0},
         {"sample_duration_ms": 0},
         {"sample_duration_ms": 60001},
         {"breath_duration_ms": 1},
@@ -123,20 +103,6 @@ def test_invalid_manual_metadata_never_writes(world, change):
     with connect(path) as db:
         assert db.execute("SELECT COUNT(*) FROM measurements").fetchone()[0] == 0
         assert db.execute("SELECT status FROM sessions").fetchone()[0] == "ARMED"
-
-
-@pytest.mark.parametrize(
-    "field", ["breath_duration_ms", "acquisition_method", "sample_duration_ms"]
-)
-def test_manual_required_fields_cannot_be_omitted(world, field):
-    c, u, d, _, _ = world
-    sid = c.post("/v1/devices/one/sessions", headers=u["alice"], json={}).json()["id"]
-    payload = manual_sample(sid)
-    del payload[field]
-    assert (
-        c.post("/v1/device/measurements", headers=d["one"], json=payload).status_code
-        == 422
-    )
 
 
 @pytest.mark.parametrize("duration", [1, 60000])

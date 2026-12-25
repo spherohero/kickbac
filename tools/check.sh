@@ -27,7 +27,7 @@ start() { # start <name> <folder> <command...>
   names+=("$name")
   local log="$logs/${#names[@]}"
   ( cd "$folder" && s=$SECONDS && "$@" > "$log" 2>&1; code=$?; echo $((SECONDS - s)) > "$log.time"; exit $code ) &
-  pids+=($!)
+  pids[${#names[@]} - 1]=$!
 }
 finish() { # wait for everything started since the last call
   local i log

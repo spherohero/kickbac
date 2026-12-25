@@ -43,6 +43,7 @@ def test_signed_access_token_identifies_user(tmp_path, identity):
         "audience",
         "no_sub",
         "blank_sub",
+        "unsigned",
         "signature",
     ],
 )
@@ -61,7 +62,8 @@ def test_invalid_auth_is_private_generic_401(world, identity, kind):
         "audience": token(aud="wrong"),
         "no_sub": jwt.encode(claims, private, algorithm="RS256"),
         "blank_sub": token(sub=""),
-        # Valid claims, wrong key: only signature verification can reject this.
+        # Valid claims, so only the algorithm or the signature can reject these two.
+        "unsigned": jwt.encode({**claims, "sub": "auth0|alice"}, "", algorithm="none"),
         "signature": jwt.encode(
             {**claims, "sub": "auth0|alice"},
             rsa.generate_private_key(public_exponent=65537, key_size=2048),

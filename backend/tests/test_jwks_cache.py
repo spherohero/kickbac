@@ -135,13 +135,15 @@ def test_jwks_transport_failure_is_503_not_stale_key_fallback(jwks_api):
     assert len(api.endpoint.calls) == 2
 
 
-@pytest.mark.parametrize("kind", ["bad_payload", "bad_exp"])
+@pytest.mark.parametrize("kind", ["garbage", "bad_payload", "bad_exp", "wrong_alg"])
 def test_malformed_token_does_not_fetch_jwks(jwks_api, kind):
     api = jwks_api
     header = jwt.utils.base64url_encode(b'{"alg":"RS256","kid":"old"}').decode()
     token = {
+        "garbage": "not-a-token",
         "bad_payload": header + ".bm90LWpzb24.c2ln",
         "bad_exp": api.token(exp="not-numeric"),
+        "wrong_alg": jwt.encode({"exp": 1}, "", algorithm="none"),
     }[kind]
     api.endpoint.unavailable = True
     response = api.request(token)
